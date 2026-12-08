@@ -90,7 +90,7 @@ final class TranscriptionModelService: ObservableObject {
             return base
                 .appendingPathComponent("models/argmaxinc/whisperkit-coreml")
                 .appendingPathComponent("openai_whisper-\(model.variant)")
-        case .parakeet:
+        case .parakeet, .cohere:
             return base.appendingPathComponent(model.variant)
         }
     }
@@ -136,6 +136,8 @@ final class TranscriptionModelService: ObservableObject {
             return contents.contains { $0.hasSuffix(".mlmodelc") }
         case .parakeet:
             return ParakeetVariant(model: model)?.isComplete(at: folder) ?? false
+        case .cohere:
+            return CohereVariant(model: model)?.isComplete(at: folder) ?? false
         }
     }
 
@@ -249,7 +251,14 @@ final class TranscriptionModelService: ObservableObject {
 
     private func discardPartial(_ model: TranscriptionModel) {
         guard !hasFiles(for: model) else { return }
-        try? FileManager.default.removeItem(at: folder(for: model))
+        try? FileManager.default.removeItem(at: removableFolder(for: model))
+    }
+
+    /// What taking a model off disk removes: its folder, or for Cohere the
+    /// repository folder around it, which nothing else shares and which would
+    /// otherwise be left behind empty.
+    private func removableFolder(for model: TranscriptionModel) -> URL {
+        CohereVariant(model: model)?.repositoryFolder(in: baseDirectory(for: .cohere)) ?? folder(for: model)
     }
 
     // MARK: - Activating and removing
@@ -307,11 +316,11 @@ final class TranscriptionModelService: ObservableObject {
     /// taken off — `remove(_:)` and `removeAll()` each answer that their own
     /// way, and both end up here.
     private func delete(_ model: TranscriptionModel) {
-        try? FileManager.default.removeItem(at: folder(for: model))
+        try? FileManager.default.removeItem(at: removableFolder(for: model))
         // The tokenizer WhisperKit fetched alongside the weights, where its
         // folder is named after the variant. Left alone when it is not — a few
         // JSON files are not worth guessing at a path and deleting the wrong
-        // thing — and Parakeet has no such sibling.
+        // thing — and neither FluidAudio engine has such a sibling.
         if model.engine == .whisper {
             let tokenizer = baseDirectory(for: .whisper)
                 .appendingPathComponent("models/openai/whisper-\(model.variant)")
@@ -338,6 +347,11 @@ final class TranscriptionModelService: ObservableObject {
             case .parakeet:
                 guard let variant = ParakeetVariant(model: model) else {
                     throw EngineError.modelInvalid("Unknown Parakeet model \(model.variant)")
+                }
+                try await variant.download(to: destination, report: report)
+            case .cohere:
+                guard let variant = CohereVariant(model: model) else {
+                    throw EngineError.modelInvalid("Unknown Cohere model \(model.variant)")
                 }
                 try await variant.download(to: destination, report: report)
             }

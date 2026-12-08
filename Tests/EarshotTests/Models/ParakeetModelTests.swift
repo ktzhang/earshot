@@ -119,6 +119,8 @@ final class ParakeetModelTests: EarshotTestCase {
                 XCTAssertTrue(transcriber is WhisperTranscriber, "\(model.displayName) got the wrong engine")
             case .parakeet:
                 XCTAssertTrue(transcriber is ParakeetTranscriber, "\(model.displayName) got the wrong engine")
+            case .cohere:
+                XCTAssertTrue(transcriber is CohereTranscriber, "\(model.displayName) got the wrong engine")
             }
         }
     }

@@ -8,11 +8,13 @@ import Foundation
 enum TranscriptionEngineKind: String, Codable, CaseIterable, Hashable {
     case whisper
     case parakeet
+    case cohere
 
     var displayName: String {
         switch self {
         case .whisper: return "Whisper"
         case .parakeet: return "Parakeet"
+        case .cohere: return "Cohere"
         }
     }
 
@@ -22,12 +24,12 @@ enum TranscriptionEngineKind: String, Codable, CaseIterable, Hashable {
     var directoryName: String { rawValue }
 
     /// Whether this engine can render speech in an unselected language as
-    /// English. Whisper has a translate task; Parakeet has none, so the setting
-    /// is hidden rather than left to do nothing.
+    /// English. Whisper has a translate task; Parakeet and Cohere have none, so
+    /// the setting is disabled rather than left to do nothing.
     var canTranslate: Bool {
         switch self {
         case .whisper: return true
-        case .parakeet: return false
+        case .parakeet, .cohere: return false
         }
     }
 
@@ -36,6 +38,7 @@ enum TranscriptionEngineKind: String, Codable, CaseIterable, Hashable {
         switch self {
         case .whisper: return "multilingual · CoreML"
         case .parakeet: return "fastest · CoreML"
+        case .cohere: return "most accurate · CoreML"
         }
     }
 }
@@ -106,7 +109,7 @@ struct TranscriptionModel: Identifiable, Hashable, Sendable {
         // The languages are worth naming only where they are a surprise. Every
         // multilingual Whisper build recognises the same hundred, so saying so
         // on each of them is a column of identical text; anything narrower —
-        // an English-only build, either Parakeet — is what the reader is
+        // an English-only build, a Parakeet or Cohere model — is what the reader is
         // choosing between.
         if !supportsEveryLanguage || engine != .whisper {
             parts.append(languageSummary)

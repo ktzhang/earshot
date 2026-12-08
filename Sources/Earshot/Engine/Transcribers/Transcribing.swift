@@ -12,8 +12,8 @@ struct Transcription: Equatable {
 ///
 /// `languages` is the user's selection, not a Whisper concept: what an engine
 /// does with it is its own business. `translatesUnsupported` is Whisper's alone
-/// — Parakeet has no translate task, and the setting is hidden while one of its
-/// models is active rather than left to do nothing.
+/// — Parakeet and Cohere have no translate task, and the setting is disabled
+/// while one of their models is active rather than left to do nothing.
 protocol Transcribing: Sendable {
     func load() async throws
     func transcribe(_ audio: [Float],
@@ -32,6 +32,7 @@ enum TranscriberFactory {
         switch model.engine {
         case .whisper: return WhisperTranscriber(model: model)
         case .parakeet: return ParakeetTranscriber(model: model)
+        case .cohere: return CohereTranscriber(model: model)
         }
     }
 }

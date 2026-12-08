@@ -15,10 +15,11 @@ final class TranscriptionModelTests: EarshotTestCase {
     func testGroupsModelsByEngineInAFixedOrder() {
         let groups = ModelCatalog.grouped()
 
-        XCTAssertEqual(groups.map(\.engine), [.whisper, .parakeet])
+        XCTAssertEqual(groups.map(\.engine), [.whisper, .parakeet, .cohere])
         XCTAssertEqual(groups[0].models.map(\.name),
                        ["Tiny", "Base", "Base English", "Small", "Large v3 Turbo"])
         XCTAssertEqual(groups[1].models.map(\.name), ["TDT 0.6B v2", "TDT 0.6B v3", "Ultra"])
+        XCTAssertEqual(groups[2].models.map(\.name), ["Transcribe 2 Nano"])
     }
 
     /// An engine with nothing to offer gets no heading — a "Parakeet" group

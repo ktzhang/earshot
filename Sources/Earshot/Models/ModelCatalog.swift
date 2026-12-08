@@ -102,13 +102,30 @@ enum ModelCatalog {
         note: "most accurate"
     )
 
+    /// Cohere's encoder-decoder, the smaller of the two Transcribe 2 models:
+    /// fewer errors than Ultra in English and in every language the two share,
+    /// at a few times Ultra's time per batch — about a tenth of a second for a
+    /// sentence. Its transcripts are always the clean kind, with fillers such
+    /// as "um" left out.
+    static let cohereTranscribe2Nano = TranscriptionModel(
+        id: "cohere-transcribe-2.0-nano",
+        engine: .cohere,
+        name: "Transcribe 2 Nano",
+        variant: CohereVariant.transcribe2Nano.variant,
+        downloadSize: 530 * 1_000_000,
+        languageCodes: ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"],
+        note: "drops filler words"
+    )
+
     private static let whisperModels: [TranscriptionModel] = [
         whisperTiny, whisperBase, whisperBaseEnglish, whisperSmall, whisperLargeTurbo,
     ]
 
     private static let parakeetModels: [TranscriptionModel] = [parakeetV2, parakeetV3, parakeetUltra]
 
-    static let all: [TranscriptionModel] = whisperModels + parakeetModels
+    private static let cohereModels: [TranscriptionModel] = [cohereTranscribe2Nano]
+
+    static let all: [TranscriptionModel] = whisperModels + parakeetModels + cohereModels
 
     /// Small, fast and multilingual — the balance dictation wants, where a
     /// batch has to come back before the user has finished their next sentence.
