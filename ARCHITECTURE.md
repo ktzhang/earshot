@@ -111,6 +111,7 @@ behaviour — a spec has one obvious place to land.
 | `AudioCapture.swift` | `AVAudioEngine` capture, resampling, device-loss recovery |
 | `ChunkAccumulator.swift` | Re-slices arbitrary buffers into exact 1280-sample chunks |
 | `BatchRules.swift` | The numbers the loop runs on: silence, the batch cap, the queue cap |
+| `Utterance.swift` | One utterance as it is recorded: where speech starts, the pre-roll, and the pause that ends it |
 | `CancelWordListener.swift` | Whether a chunk had the cancel word in it, over the detector |
 | `ResumeIntent.swift` | The intention to carry on dictating across a device change |
 | `EngineEvent.swift` | The event vocabulary and engine errors |

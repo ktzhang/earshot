@@ -319,16 +319,14 @@ actor DictationEngine {
     /// document. The cancel word ends the batch by returning nil.
     private func recordBatch() async -> [Float]? {
         let generation = recordingGeneration
-        var chunks: [[Float]] = []
-        var silenceChunks = 0
-        var heardSpeech = false
+        var utterance = Utterance()
         var completed = false
 
         while isDictating, generation == recordingGeneration, !Task.isCancelled {
             // A release ends the batch where the speaker left off, the way the
             // duration cap does — not where a pause would have ended it, since
             // there may never be one.
-            if isFinishing || chunks.count >= BatchRules.maxChunks {
+            if isFinishing || utterance.isFull {
                 completed = true
                 break
             }
@@ -346,29 +344,16 @@ actor DictationEngine {
                 return nil
             }
 
-            chunks.append(chunk)
-            let quiet = BatchRules.isSilent(chunk, afterSpeech: heardSpeech)
-
-            if !quiet, !heardSpeech {
-                heardSpeech = true
-                emit(.speechStart)
-            } else if !heardSpeech, chunks.count > BatchRules.preRollChunks {
-                chunks.removeFirst() // until speech starts, only the pre-roll is kept
+            switch utterance.add(chunk, pause: silenceDuration) {
+            case .speechStarted: emit(.speechStart)
+            case .ended: completed = true
+            case .recording: break
             }
-
-            if heardSpeech, quiet {
-                silenceChunks += 1
-                if silenceChunks >= BatchRules.silenceChunks(for: silenceDuration) {
-                    completed = true
-                    break
-                }
-            } else {
-                silenceChunks = 0
-            }
+            if completed { break }
         }
 
-        guard completed, heardSpeech, !chunks.isEmpty else { return nil }
-        return chunks.flatMap { $0 }
+        guard completed, utterance.heardSpeech, !utterance.chunks.isEmpty else { return nil }
+        return utterance.audio
     }
 
     /// The next chunk of audio, waiting for capture to deliver one.
