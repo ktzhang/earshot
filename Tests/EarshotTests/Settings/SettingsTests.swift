@@ -19,6 +19,25 @@ final class SettingsTests: EarshotTestCase {
         XCTAssertNil(settings.listeningHotkey, "a default combination might already belong to the app the user is typing in")
         XCTAssertEqual(settings.listeningMode, .alwaysOn, "a fresh install listens in the background")
         XCTAssertFalse(settings.muteOutputWhileTalking, "silencing other apps reaches beyond Earshot, so it is the user's choice")
+        XCTAssertEqual(settings.pauseBeforeInserting, BatchRules.defaultSilenceDuration, "the pause the engine has always waited for")
+    }
+
+    func testPauseBeforeInsertingRoundTripsInRangeAndInTenths() {
+        let defaults = makeDefaults()
+        let settings = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+
+        settings.pauseBeforeInserting = 0.8
+        XCTAssertEqual(AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).pauseBeforeInserting, 0.8)
+
+        settings.pauseBeforeInserting = 1.2345
+        XCTAssertEqual(settings.pauseBeforeInserting, 1.2, "the slider moves in tenths")
+
+        settings.pauseBeforeInserting = 10
+        XCTAssertEqual(settings.pauseBeforeInserting, 3.0, "past the end of the slider is its end")
+
+        defaults.set(0.01, forKey: "pauseBeforeInserting")
+        XCTAssertEqual(AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).pauseBeforeInserting, 0.5,
+                       "a hand-edited value is brought back into range")
     }
 
     func testMuteWhileTalkingRoundTripsWhenTurnedOn() {

@@ -33,6 +33,19 @@ Assert: no utterance is merged with the next.
 Assert: consecutive insertions are separated rather than run together, by the
 rule in `Specs/Spacing.md`.
 
+## The pause before inserting can be changed
+
+1. Open **Settings… → Dictation** and set **Pause before inserting** to 0.5 s.
+2. Start dictation with TextEdit focused.
+3. Say `HelloEn`, pause one second, say `SentenceEn`, and pause two seconds.
+
+Assert: two insertions arrive — the one-second pause ended the first
+utterance.
+Assert: with the pause set to 3 s, the same steps give one insertion.
+Assert: a change applies from the next pause, without stopping dictation or
+reloading the model.
+Assert: a fresh install waits 1.5 s, which every other scenario here assumes.
+
 ## Keeps recording through a long utterance
 
 1. Start dictation with TextEdit focused.

@@ -34,6 +34,7 @@ final class EngineController {
     private var engine: DictationEngine?
     private var listener: Task<Void, Never>?
     private var translationObservation: AnyCancellable?
+    private var pauseObservation: AnyCancellable?
 
     init(appState: AppState,
          injector: TextInjecting = PasteboardTextInjector(),
@@ -92,10 +93,17 @@ final class EngineController {
             .sink { value in
                 Task { await engine.setTranslatesUnsupported(value) }
             }
+        // The same for the pause that ends a batch.
+        let pause = settings.pauseBeforeInserting
+        pauseObservation = settings.$pauseBeforeInserting
+            .sink { value in
+                Task { await engine.setSilenceDuration(value) }
+            }
 
         listener = Task { [weak self] in
             let events = await engine.events()
             await engine.setTranslatesUnsupported(translates)
+            await engine.setSilenceDuration(pause)
             await engine.start(languages: languages, cancelWordPath: cancelWordPath)
             for await event in events {
                 guard let self else { return }
@@ -138,6 +146,7 @@ final class EngineController {
         listener?.cancel()
         listener = nil
         translationObservation = nil
+        pauseObservation = nil
 
         let engine = self.engine
         self.engine = nil

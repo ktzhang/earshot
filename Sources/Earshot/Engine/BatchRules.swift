@@ -34,15 +34,31 @@ enum BatchRules {
     static let preRollDuration = 0.5
 
     /// How much trailing silence ends a batch — the pause the speaker takes
-    /// between one utterance and the next.
-    static let silenceDuration = 1.5
+    /// between one utterance and the next — until they choose another with
+    /// **Pause before inserting**.
+    static let defaultSilenceDuration = 1.5
+
+    /// What **Pause before inserting** may be set to. Shorter than half a
+    /// second and a breath ends the batch; longer than three and the paste
+    /// seems never to come.
+    static let silenceDurationRange: ClosedRange<Double> = 0.5...3.0
+
+    /// A pause kept inside `silenceDurationRange`, to the nearest tenth of a
+    /// second — so a hand-edited setting can neither stop batches ending nor
+    /// end one on every breath.
+    static func validSilenceDuration(_ duration: Double) -> Double {
+        guard duration.isFinite else { return defaultSilenceDuration }
+        let clamped = min(max(duration, silenceDurationRange.lowerBound), silenceDurationRange.upperBound)
+        return (clamped * 10).rounded() / 10
+    }
+
+    /// How many quiet chunks a pause of `duration` is.
+    static func silenceChunks(for duration: Double) -> Int { Int(duration / chunkDuration) }
 
     /// How long a batch may run before it is handed over anyway. Someone
     /// talking without pause should see text arrive before they stop, and a
     /// batch beyond this is longer than the model wants in one go.
     static let maxDuration = 30.0
-
-    static var silenceChunksNeeded: Int { Int(silenceDuration / chunkDuration) }
 
     static var maxChunks: Int { Int(maxDuration / chunkDuration) }
 

@@ -211,6 +211,29 @@ final class EngineControllerTests: EarshotTestCase {
         XCTAssertTrue(harness.appState.status.isActive, "dictation stays active")
     }
 
+    /// The pause reaches the running engine the same way: the very next pause
+    /// is measured against it, and nothing is rebuilt.
+    func testThePauseAppliesWithoutAReload() async throws {
+        let harness = try await makeHarness(transcriber: StubTranscriber())
+        defer { harness.controller.stop() }
+
+        try await harness.dictateOneBatch()
+        await waitUntil("the first utterance is pasted") { harness.injector.injected.count == 1 }
+
+        harness.settings.pauseBeforeInserting = 0.5
+        // Like translation, the value hops onto the engine's actor; speaking
+        // before it lands would make this a race rather than a test of it.
+        try await Task.sleep(for: .milliseconds(200))
+        harness.audio.sendSpeech(seconds: 1.0)
+        harness.audio.sendSilence(seconds: 1.0)
+        harness.audio.sendSpeech(seconds: 1.0)
+        harness.audio.sendSilence(seconds: 2.0)
+
+        await waitUntil("a one-second pause now ends the utterance") { harness.injector.injected.count == 3 }
+        XCTAssertFalse(harness.audio.isStopped, "changing it must not rebuild the engine")
+        XCTAssertTrue(harness.appState.status.isActive, "dictation stays active")
+    }
+
     /// The same for annotation stripping, which is read per transcription
     /// rather than baked into the engine.
     func testAnnotationStrippingCanBeTurnedOffMidSession() async throws {

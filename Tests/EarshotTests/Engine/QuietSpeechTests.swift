@@ -54,7 +54,7 @@ final class QuietSpeechTests: XCTestCase {
         let batches = await transcriber.recorded()
         XCTAssertEqual(batches.count, 1)
         let seconds = Double(batches[0].count) / AudioCapture.sampleRate
-        let expected = BatchRules.preRollDuration + 1.0 + BatchRules.silenceDuration
+        let expected = BatchRules.preRollDuration + 1.0 + BatchRules.defaultSilenceDuration
         XCTAssertEqual(seconds, expected, accuracy: 0.2,
                        "the pre-roll, the speech and the pause that ended it — nothing older")
     }
