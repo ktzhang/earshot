@@ -18,7 +18,7 @@ final class TranscriptionModelTests: EarshotTestCase {
         XCTAssertEqual(groups.map(\.engine), [.whisper, .parakeet])
         XCTAssertEqual(groups[0].models.map(\.name),
                        ["Tiny", "Base", "Base English", "Small", "Large v3 Turbo"])
-        XCTAssertEqual(groups[1].models.map(\.name), ["TDT 0.6B v2", "TDT 0.6B v3"])
+        XCTAssertEqual(groups[1].models.map(\.name), ["TDT 0.6B v2", "TDT 0.6B v3", "Ultra"])
     }
 
     /// An engine with nothing to offer gets no heading — a "Parakeet" group
