@@ -21,8 +21,7 @@ Assert: the window title is "General".
 5. Click **General**.
 
 Assert: each click changes the window title to the pane name.
-Assert: the window resizes to fit each pane, with Dictation shortest and
-Transcription tallest.
+Assert: the window resizes to fit each pane, with Transcription tallest.
 Assert: the window stays anchored at its top-left corner while resizing.
 Assert: the pane's contents appear only after the resize completes.
 Assert: clicking the pane that is already selected does nothing.
@@ -73,12 +72,16 @@ box as its checkbox.
 
 1. Open **Settings… → Dictation**.
 
-Assert: the pane offers **Pause before inserting** and **Mute sound while you
-talk** under a **While You Talk** heading, in that order, each with its
-explanation inside the same group box.
+Assert: the pane offers **Pause before inserting**, **Press Return when you say
+the command** with its **Command** field, and **Mute sound while you talk**
+under a **While You Talk** heading, in that order, each with its explanation
+inside the same group box.
 Assert: **Pause before inserting** is a slider from 0.3 to 2 seconds in tenths,
 with its value shown beside its name, at 1.5 on a fresh install; what it does
 is specified in `Specs/Dictation.md`.
+Assert: **Press Return when you say the command** is on, with the command
+**enter**, on a fresh install, and the field is disabled while the toggle is
+off; what it does is specified in `Specs/SubmitCommand.md`.
 Assert: **Mute sound while you talk** is off on a fresh install; what it does
 is specified in `Specs/MuteWhileTalking.md`.
 

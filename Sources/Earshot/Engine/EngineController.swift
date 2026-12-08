@@ -177,9 +177,19 @@ final class EngineController {
             // takes effect immediately instead of on the next engine restart.
             let filter = AnnotationFilter(stripsParentheses: settings.stripAnnotations)
             let spoken = filter.filter(text)
-            guard !spoken.isEmpty else { break }
-            appState.addTranscription(spoken)
-            injector.inject(text: spoken)
+            // The spoken command comes off the end, what is left is pasted, and
+            // Return follows it. Read per transcription, like the filter, so a
+            // new phrase applies to the next utterance.
+            let command = settings.submitCommandEnabled
+                ? SubmitCommand(phrase: settings.submitPhrase).apply(to: spoken)
+                : SubmitCommand.Result(text: spoken, pressesReturn: false)
+            if !command.text.isEmpty {
+                appState.addTranscription(command.text)
+                injector.inject(text: command.text)
+            }
+            if command.pressesReturn {
+                injector.pressReturn(afterPaste: !command.text.isEmpty)
+            }
 
         case .wakeWordCancel:
             appState.status = .ready

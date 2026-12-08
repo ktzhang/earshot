@@ -216,6 +216,7 @@ behaviour — a spec has one obvious place to land.
 | `TextInjector.swift` | Pastes transcribed text via pasteboard + simulated Cmd+V, restores previous clipboard |
 | `InsertionSpacing.swift` | Whether the insertion is separated from what it lands next to, and by which side |
 | `InsertionCasing.swift` | Whether the front of the insertion is cased to suit the sentence it joins |
+| `SubmitCommand.swift` | Whether an utterance ends with the command phrase, set apart from it, and what is left to paste before Return |
 | `CaretContext.swift` | What the two insertion rules are given: the text before the caret and the character after it |
 | `FocusedField.swift` | What surrounds the caret in the focused application, read over the Accessibility API |
 | `ByteCount.swift` | The one place every size in the interface is written by |
@@ -297,6 +298,8 @@ Uses the pasteboard approach rather than CGEvent key simulation or Accessibility
 3. Simulate Cmd+V via CGEvent
 4. Restore previous clipboard after 300ms
 
+**Return.** The one key Earshot presses besides Cmd+V, and only when the user says the command phrase at the end of an utterance, set apart from it — `SubmitCommand` decides, after the annotation filter, and `Specs/SubmitCommand.md` is the rule. The phrase comes off what is pasted, and `pressReturn(afterPaste:)` follows the paste by 0.15s, so the application has taken the text before it is asked to send it; a phrase said on its own presses Return at once. The key goes out with no modifiers, whatever is held, since Shift+Return is a new line in a chat app rather than a send.
+
 This works reliably across all macOS apps without requiring Accessibility permissions for the target app.
 
 **Spacing.** A paste says nothing about where it landed, and dictation rarely lands in an empty field — it arrives after a word someone just typed, or inside a sentence they went back to. So the insertion is separated from its surroundings first, by `InsertionSpacing`, and the spaced string is what reaches the pasteboard: one insertion, which is one undo. `Specs/Spacing.md` is the rule, and it comes down to the pair of characters meeting at the caret — the existing one and the first of the insertion on the way in, the last of the insertion and the existing one on the way out — with the two sets it consults asked only about the side each can speak for. A character that opens something never takes a space after it; punctuation that attaches to the word in front of it never takes one before it; two characters of a script that separates words without spaces never take one between them.
@@ -329,6 +332,7 @@ All settings live in `AppSettings.shared`, backed by `UserDefaults` and publishe
 | Listening hotkey | `listeningHotkey` | none | The combination that starts and stops listening from any app |
 | Listening mode | `listeningMode` | always-on | Whether that combination toggles listening or is held for the length of an utterance |
 | Pause before inserting | `pauseBeforeInserting` | 1.5 s | How much trailing quiet ends a batch, from 0.3 s to 2 s in tenths |
+| Press Return when you say the command | `submitCommandEnabled`, `submitPhrase` | on, `enter` | Whether the phrase at the end of an utterance, set apart from it, presses Return after the paste |
 | Mute sound while you talk | `muteOutputWhileTalking` | off | Whether other apps are silenced from when speech starts until the text is pasted |
 
 The engine takes its language set, cancel word and model when it starts, so changing any of them restarts it — and the model change reloads the weights with it. The annotation, translation and pause settings do not: the first two are read per batch and the pause per chunk, so they apply live. `AppDelegate` observes both and calls `scheduleRestart()`, which debounces for 1 second — so toggling several languages in a row produces a single restart rather than one per toggle. Whisper stays loaded across a restart: neither setting affects the model, and reloading it would turn a settings toggle into a multi-second stall. The overlay, launch and listening mode settings apply live and never restart the engine — the mode decides who starts and ends a session, not what a session does.

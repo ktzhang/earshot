@@ -321,4 +321,30 @@ final class TextInjectorTests: EarshotTestCase {
 
         XCTAssertEqual(seen, "zażółć gęślą jaźń 🎙")
     }
+
+    // MARK: - Return
+
+    /// Return waits behind a paste, so the application has the text before it
+    /// is asked to send it.
+    func testReturnAfterAPasteWaitsForIt() async {
+        let presses = TestBox(0)
+        var injector = makeInjector()
+        injector.performReturn = { presses.mutate { $0 += 1 } }
+        injector.returnDelay = 0.05
+
+        injector.pressReturn(afterPaste: true)
+
+        XCTAssertEqual(presses.value, 0, "not before the paste has had its moment")
+        await waitUntil("Return is pressed") { presses.value == 1 }
+    }
+
+    func testReturnOnItsOwnIsPressedAtOnce() {
+        let presses = TestBox(0)
+        var injector = makeInjector()
+        injector.performReturn = { presses.mutate { $0 += 1 } }
+
+        injector.pressReturn(afterPaste: false)
+
+        XCTAssertEqual(presses.value, 1)
+    }
 }
