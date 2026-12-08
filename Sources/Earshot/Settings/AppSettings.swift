@@ -22,6 +22,7 @@ final class AppSettings: ObservableObject {
     private let spaceInsertedTextKey = "addSpacesAroundInsertedText"
     private let matchSentenceCaseKey = "matchSentenceCase"
     private let muteOutputWhileTalkingKey = "muteOutputWhileTalking"
+    private let pauseBeforeInsertingKey = "pauseBeforeInserting"
 
     private let defaults: UserDefaults
 
@@ -156,6 +157,22 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    /// How long the user has to stay quiet, in seconds, before what they said
+    /// is transcribed and pasted.
+    ///
+    /// Applies live, like `translateUnsupported`: pushed into the engine for its
+    /// next pause, never a restart. Kept to `BatchRules.silenceDurationRange`
+    /// in tenths, whatever is written to it.
+    @Published var pauseBeforeInserting: Double {
+        didSet {
+            let valid = BatchRules.validSilenceDuration(pauseBeforeInserting)
+            if pauseBeforeInserting != valid {
+                pauseBeforeInserting = valid
+            }
+            defaults.set(pauseBeforeInserting, forKey: pauseBeforeInsertingKey)
+        }
+    }
+
     var selectedLanguages: [RecognitionLanguage] {
         RecognitionLanguage.all.filter { selectedLanguageCodes.contains($0.code) }
     }
@@ -226,6 +243,11 @@ final class AppSettings: ObservableObject {
         }
         translateUnsupported = defaults.bool(forKey: translateUnsupportedKey)
         muteOutputWhileTalking = defaults.bool(forKey: muteOutputWhileTalkingKey)
+        if defaults.object(forKey: pauseBeforeInsertingKey) != nil {
+            pauseBeforeInserting = BatchRules.validSilenceDuration(defaults.double(forKey: pauseBeforeInsertingKey))
+        } else {
+            pauseBeforeInserting = BatchRules.defaultSilenceDuration
+        }
         listeningHotkey = defaults.dictionary(forKey: listeningHotkeyKey)
             .flatMap(ListeningHotkey.init(stored:))
         listeningMode = defaults.string(forKey: listeningModeKey)

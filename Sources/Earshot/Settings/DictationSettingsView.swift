@@ -11,9 +11,26 @@ struct DictationSettingsView: View {
     var body: some View {
         Form {
             Section {
-                // The explanation sits in the row with the toggle rather than in
-                // the section's footer, which grouped forms render outside the
+                // Each explanation sits in the row with its control rather than
+                // in the section's footer, which grouped forms render outside the
                 // card — this keeps it attached to the control it describes.
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("Pause before inserting")
+                        Spacer()
+                        Text(Self.seconds(settings.pauseBeforeInserting))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                    Slider(value: $settings.pauseBeforeInserting, in: BatchRules.silenceDurationRange, step: 0.1)
+                        .accessibilityLabel("Pause before inserting")
+                        .accessibilityValue(Self.seconds(settings.pauseBeforeInserting, spokenUnit: true))
+                    Text("How long you stay quiet before what you said is pasted. Shorter pastes sooner, but a breath mid-sentence can split it in two.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
                 VStack(alignment: .leading, spacing: 4) {
                     Toggle("Mute sound while you talk", isOn: $settings.muteOutputWhileTalking)
                     Text("Silences other apps from the moment you start talking until your words are pasted. The first time, macOS asks for System Audio Recording permission; Earshot keeps none of that audio. On speakers, loud sound the microphone hears can count as talking.")
@@ -26,5 +43,10 @@ struct DictationSettingsView: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    /// "1.5 s" beside the slider; "1.5 seconds" for VoiceOver.
+    private static func seconds(_ value: Double, spokenUnit: Bool = false) -> String {
+        String(format: spokenUnit ? "%.1f seconds" : "%.1f s", value)
     }
 }

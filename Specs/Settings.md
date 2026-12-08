@@ -73,10 +73,14 @@ box as its checkbox.
 
 1. Open **Settings… → Dictation**.
 
-Assert: the pane offers **Mute sound while you talk** under a **While You Talk**
-heading, with its explanation inside the same group box.
-Assert: it is off on a fresh install; what it does is specified in
-`Specs/MuteWhileTalking.md`.
+Assert: the pane offers **Pause before inserting** and **Mute sound while you
+talk** under a **While You Talk** heading, in that order, each with its
+explanation inside the same group box.
+Assert: **Pause before inserting** is a slider from 0.5 to 3 seconds in tenths,
+with its value shown beside its name, at 1.5 on a fresh install; what it does
+is specified in `Specs/Dictation.md`.
+Assert: **Mute sound while you talk** is off on a fresh install; what it does
+is specified in `Specs/MuteWhileTalking.md`.
 
 The pane is its own because General is full: it already sits at the height a
 pane may grow to. What Earshot does around an utterance — while the user talks

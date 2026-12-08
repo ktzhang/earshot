@@ -64,6 +64,12 @@ actor DictationEngine {
     /// only affects a decode flag, and baking it in would mean reloading the
     /// models to toggle it.
     private var translatesUnsupported = false
+
+    /// How much trailing silence ends a batch. Held like `translatesUnsupported`
+    /// rather than taken at `start(...)`: it only decides where a batch ends,
+    /// and is read on every chunk, so a change applies from the next pause.
+    private(set) var silenceDuration = BatchRules.defaultSilenceDuration
+
     private var languages: [String] = ["en"]
     private var cancelWordPath: String?
 
@@ -140,6 +146,11 @@ actor DictationEngine {
     /// Applied to the next batch — no restart, unlike a language change.
     func setTranslatesUnsupported(_ translates: Bool) {
         translatesUnsupported = translates
+    }
+
+    /// **Pause before inserting**, from the next pause on — no restart.
+    func setSilenceDuration(_ duration: Double) {
+        silenceDuration = BatchRules.validSilenceDuration(duration)
     }
 
     func deactivate() {
@@ -347,7 +358,7 @@ actor DictationEngine {
 
             if heardSpeech, quiet {
                 silenceChunks += 1
-                if silenceChunks >= BatchRules.silenceChunksNeeded {
+                if silenceChunks >= BatchRules.silenceChunks(for: silenceDuration) {
                     completed = true
                     break
                 }
