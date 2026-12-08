@@ -6,7 +6,9 @@
 # which packages ship and where their license files are; this script only
 # concatenates. Running it by hand takes the same arguments the plugin passes:
 #
-#   generate-acknowledgements.sh <output> <preamble> [<name>TAB<version>TAB<url>TAB<license path>...]
+#   generate-acknowledgements.sh <output> <preamble> [<name>US<version>US<url>US<license path>...]
+#
+# where US is the ASCII unit separator, $'\x1f'.
 #
 set -euo pipefail
 
@@ -24,10 +26,12 @@ rule() {
     cat "$preamble"
 
     for spec in "$@"; do
-        # Tab-separated because a path can hold anything else. The first three
-        # fields are the package; whatever follows is its license and notice
-        # files, already ordered by the plugin.
-        IFS=$'\t' read -ra fields <<< "$spec"
+        # Unit-separated because a path can hold almost anything else, and
+        # because, unlike a tab, it is not whitespace to `read`, so an empty
+        # version or URL stays a field. The first three fields are the
+        # package; whatever follows is its license and notice files, already
+        # ordered by the plugin.
+        IFS=$'\x1f' read -ra fields <<< "$spec"
         name="${fields[0]}"
         version="${fields[1]}"
         url="${fields[2]}"

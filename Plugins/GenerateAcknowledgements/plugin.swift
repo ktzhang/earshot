@@ -171,11 +171,15 @@ struct GenerateAcknowledgements: BuildToolPlugin {
         let url: String
         let licenseFiles: [Path]
 
-        /// One package per argument, tab-separated — paths cannot contain tabs,
-        /// and a single argument per package keeps the script's parsing to one
-        /// `read -ra`.
+        /// One package per argument, its fields joined by the ASCII unit
+        /// separator, which no name or path contains — and a single argument
+        /// per package keeps the script's parsing to one `read -ra`.
+        ///
+        /// Not a tab: `read` treats a tab as whitespace and collapses a run of
+        /// them, so a package with no version or URL — a local one has
+        /// neither — had its license paths read as the version and URL.
         var commandArgument: String {
-            ([displayName, version, url] + licenseFiles.map(\.string)).joined(separator: "\t")
+            ([displayName, version, url] + licenseFiles.map(\.string)).joined(separator: "\u{1F}")
         }
     }
 
