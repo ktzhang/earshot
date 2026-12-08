@@ -19,14 +19,13 @@ protocol AudioSource: Sendable {
 
 /// Microphone capture, delivering fixed 1280-sample chunks of 16 kHz mono audio.
 ///
-/// 1280 samples is 80ms, the frame size openWakeWord's feature models were
-/// trained on. The input device rarely hands us buffers of that size — it picks
-/// its own — so audio is converted, accumulated and re-sliced here, and every
-/// chunk that leaves is exactly that length.
+/// 1280 samples is 80ms: the unit the batching rules measure speech and pauses
+/// in, and the size their thresholds were tuned at. The input device rarely
+/// hands us buffers of that size — it picks its own — so audio is converted,
+/// accumulated and re-sliced here, and every chunk that leaves is exactly that
+/// length.
 ///
-/// Values are in the conventional -1...1 float range. The wake word models want
-/// int16 scaling; that conversion happens at the point of use rather than here,
-/// so the same chunks can feed both the detector and Whisper.
+/// Values are in the conventional -1...1 float range.
 final class AudioCapture: AudioSource, @unchecked Sendable {
     /// How long an open stream may go without delivering a buffer before we
     /// treat the device as gone.
@@ -40,7 +39,7 @@ final class AudioCapture: AudioSource, @unchecked Sendable {
     private static let retryInterval: TimeInterval = 1.0
 
     static let sampleRate: Double = 16000
-    static let chunkSamples = WakeWordDetector.chunkSamples
+    static let chunkSamples = 1280
 
     /// Replaced on every open rather than kept, which is what makes a device
     /// change survivable. See `openStream()`.

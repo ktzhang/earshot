@@ -45,7 +45,7 @@ final class AudioCaptureTests: XCTestCase {
         for await event in capture.events() {
             switch event {
             case .chunk(let chunk):
-                XCTAssertEqual(chunk.count, WakeWordDetector.chunkSamples)
+                XCTAssertEqual(chunk.count, AudioCapture.chunkSamples)
                 chunks += 1
             case .interrupted(let reason):
                 XCTFail("capture was interrupted: \(reason)")

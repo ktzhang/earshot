@@ -48,9 +48,9 @@ final class ScriptedAudioSource: AudioSource, @unchecked Sendable {
     /// Feed audio as 1280-sample chunks, the size real capture delivers.
     func send(samples: [Float]) {
         var index = 0
-        while index + WakeWordDetector.chunkSamples <= samples.count {
-            send(.chunk(Array(samples[index..<(index + WakeWordDetector.chunkSamples)])))
-            index += WakeWordDetector.chunkSamples
+        while index + AudioCapture.chunkSamples <= samples.count {
+            send(.chunk(Array(samples[index..<(index + AudioCapture.chunkSamples)])))
+            index += AudioCapture.chunkSamples
         }
     }
 
@@ -64,9 +64,9 @@ final class ScriptedAudioSource: AudioSource, @unchecked Sendable {
     func sendPaced(samples: [Float], inBurstsOf burst: Int = 8, gap: Duration = .milliseconds(10)) async {
         var index = 0
         var sent = 0
-        while index + WakeWordDetector.chunkSamples <= samples.count {
-            send(.chunk(Array(samples[index..<(index + WakeWordDetector.chunkSamples)])))
-            index += WakeWordDetector.chunkSamples
+        while index + AudioCapture.chunkSamples <= samples.count {
+            send(.chunk(Array(samples[index..<(index + AudioCapture.chunkSamples)])))
+            index += AudioCapture.chunkSamples
             sent += 1
             if sent % burst == 0 {
                 try? await Task.sleep(for: gap)
@@ -100,7 +100,7 @@ final class ScriptedAudioSource: AudioSource, @unchecked Sendable {
     }
 
     private static func sampleCount(for seconds: Double) -> Int {
-        let chunks = Int(seconds * Double(AudioCapture.sampleRate) / Double(WakeWordDetector.chunkSamples))
-        return chunks * WakeWordDetector.chunkSamples
+        let chunks = Int(seconds * Double(AudioCapture.sampleRate) / Double(AudioCapture.chunkSamples))
+        return chunks * AudioCapture.chunkSamples
     }
 }

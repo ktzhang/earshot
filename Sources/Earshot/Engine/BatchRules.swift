@@ -11,7 +11,7 @@ enum BatchRules {
     static let sampleRate = 16000
 
     /// How much audio one chunk covers.
-    static let chunkDuration = Double(WakeWordDetector.chunkSamples) / Double(sampleRate)
+    static let chunkDuration = Double(AudioCapture.chunkSamples) / Double(sampleRate)
 
     /// The average level a chunk must reach to start a batch's speech.
     static let silenceThreshold: Float = 0.008

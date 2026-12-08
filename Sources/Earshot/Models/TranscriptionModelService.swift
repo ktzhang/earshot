@@ -59,12 +59,10 @@ final class TranscriptionModelService: ObservableObject {
     /// Drive enabled it is synced. Application Support is where a cache like
     /// this belongs.
     ///
-    /// The engines get their own subdirectories rather than sharing the wake
-    /// word models one: each lays out a tree of its own beneath what it is
-    /// given, and `HotWordService` lists that same directory looking for the
-    /// user's `.onnx` files.
+    /// Each engine gets a subdirectory of its own, because each lays out a
+    /// tree of its own beneath what it is given.
     nonisolated static var defaultRootDirectory: URL {
-        HotWord.modelsDirectory.deletingLastPathComponent()
+        AppSupport.directory
     }
 
     nonisolated static func defaultBaseDirectory(for engine: TranscriptionEngineKind) -> URL {

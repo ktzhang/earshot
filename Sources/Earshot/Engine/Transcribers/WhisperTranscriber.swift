@@ -18,10 +18,8 @@ actor WhisperTranscriber: Transcribing {
     /// is theirs, it is backed up, and on a Mac with iCloud Drive enabled it is
     /// synced. Application Support is where a cache like this belongs.
     ///
-    /// It gets its own subdirectory rather than sharing the wake word models
-    /// one: WhisperKit creates a `models/<org>/<repo>` tree beneath whatever it
-    /// is given, and `HotWordService` lists that same directory looking for the
-    /// user's `.onnx` files.
+    /// It gets a subdirectory of its own, because WhisperKit creates a
+    /// `models/<org>/<repo>` tree beneath whatever it is given.
     static var downloadBase: URL {
         TranscriptionModelService.defaultBaseDirectory(for: .whisper)
     }
