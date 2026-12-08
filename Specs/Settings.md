@@ -76,7 +76,7 @@ box as its checkbox.
 Assert: the pane offers **Pause before inserting** and **Mute sound while you
 talk** under a **While You Talk** heading, in that order, each with its
 explanation inside the same group box.
-Assert: **Pause before inserting** is a slider from 0.5 to 3 seconds in tenths,
+Assert: **Pause before inserting** is a slider from 0.3 to 2 seconds in tenths,
 with its value shown beside its name, at 1.5 on a fresh install; what it does
 is specified in `Specs/Dictation.md`.
 Assert: **Mute sound while you talk** is off on a fresh install; what it does

@@ -10,41 +10,41 @@ final class PauseBeforeInsertingTests: XCTestCase {
         try await EngineTestModels.ensure()
     }
 
-    /// **Pause before inserting** shortened: a pause the default would keep
-    /// inside the utterance now ends it.
+    /// **Pause before inserting** at its shortest: a pause the default would
+    /// keep inside the utterance now ends it.
     func testAShorterPauseEndsTheBatchSooner() async throws {
         let transcriber = StubTranscriber()
         let harness = await makeEngineHarness(transcriber: transcriber)
-        await harness.engine.setSilenceDuration(0.5)
+        await harness.engine.setSilenceDuration(0.3)
         try await activate(harness)
 
         harness.audio.sendSpeech(seconds: 1.0)
-        harness.audio.sendSilence(seconds: 1.0)
+        harness.audio.sendSilence(seconds: 0.6)
         harness.audio.sendSpeech(seconds: 1.0)
         harness.audio.sendSilence(seconds: 2.0)
 
         try await harness.waitForTranscriptions(2)
         let batches = await transcriber.recorded()
-        XCTAssertEqual(batches.count, 2, "a one-second pause ends the utterance once half a second is enough")
+        XCTAssertEqual(batches.count, 2, "0.6 seconds of quiet ends the utterance once 0.3 is enough")
     }
 
-    /// Lengthened: a two-second pause, which ends a batch by default, stays
-    /// inside the utterance.
+    /// At its longest: a pause of 1.75 seconds, which ends a batch by
+    /// default, stays inside the utterance.
     func testALongerPauseKeepsAPauseInsideTheBatch() async throws {
         let transcriber = StubTranscriber()
         let harness = await makeEngineHarness(transcriber: transcriber)
-        await harness.engine.setSilenceDuration(3.0)
+        await harness.engine.setSilenceDuration(2.0)
         try await activate(harness)
 
         harness.audio.sendSpeech(seconds: 1.0)
-        harness.audio.sendSilence(seconds: 2.0)
+        harness.audio.sendSilence(seconds: 1.75)
         harness.audio.sendSpeech(seconds: 1.0)
-        harness.audio.sendSilence(seconds: 3.5)
+        harness.audio.sendSilence(seconds: 2.5)
 
         try await harness.waitFor(.transcription("hello world"))
         try await harness.neverSees(.transcribing, count: 2, within: .milliseconds(400))
         let batches = await transcriber.recorded()
-        XCTAssertEqual(batches.count, 1, "two seconds of quiet is not the end when three are asked for")
+        XCTAssertEqual(batches.count, 1, "1.75 seconds of quiet is not the end when two are asked for")
     }
 
     /// Whatever it is handed, the engine ends batches somewhere sensible.

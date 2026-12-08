@@ -38,10 +38,10 @@ enum BatchRules {
     /// **Pause before inserting**.
     static let defaultSilenceDuration = 1.5
 
-    /// What **Pause before inserting** may be set to. Shorter than half a
-    /// second and a breath ends the batch; longer than three and the paste
-    /// seems never to come.
-    static let silenceDurationRange: ClosedRange<Double> = 0.5...3.0
+    /// What **Pause before inserting** may be set to. Shorter than a third of
+    /// a second and every breath ends the batch; longer than two and the paste
+    /// keeps the speaker waiting.
+    static let silenceDurationRange: ClosedRange<Double> = 0.3...2.0
 
     /// A pause kept inside `silenceDurationRange`, to the nearest tenth of a
     /// second — so a hand-edited setting can neither stop batches ending nor

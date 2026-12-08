@@ -191,7 +191,7 @@ Settings is split into four panes.
 
 **Dictation**
 
-- **Pause before inserting**: how long you stay quiet before what you said is pasted, from 0.5 to 3 seconds (1.5 by default). Shorter pastes sooner; a breath mid-sentence can then split it in two.
+- **Pause before inserting**: how long you stay quiet before what you said is pasted, from 0.3 to 2 seconds (1.5 by default). Shorter pastes sooner; a breath mid-sentence can then split it in two.
 - **Mute sound while you talk**: silence every other app from the moment you start talking until your words are pasted (off by default). It works on any output device and never touches your volume; macOS asks once for System Audio Recording permission when you turn it on. On speakers, loud sound the microphone hears can count as talking.
 
 **Transcription**

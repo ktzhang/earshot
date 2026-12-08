@@ -41,7 +41,7 @@ rule in `Specs/Spacing.md`.
 
 Assert: two insertions arrive — the one-second pause ended the first
 utterance.
-Assert: with the pause set to 3 s, the same steps give one insertion.
+Assert: with the pause set to 2 s, the same steps give one insertion.
 Assert: a change applies from the next pause, without stopping dictation or
 reloading the model.
 Assert: a fresh install waits 1.5 s, which every other scenario here assumes.
