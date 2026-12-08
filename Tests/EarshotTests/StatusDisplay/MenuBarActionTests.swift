@@ -85,6 +85,22 @@ final class MenuBarActionTests: XCTestCase {
         }
     }
 
+    /// Past the widest line, so it lands where a key equivalent would; and only
+    /// for a hotkey the key equivalent cannot show.
+    func testTheLabelStandsPastTheWidestLineOfTheMenu() throws {
+        let fn = ListeningHotkey(keyCode: 63, character: "", modifiers: [.function])
+        let idle = MenuBarAction(needsSetup: false, status: .idle, failure: nil, mode: .alwaysOn, hotkey: fn)
+        let lines = ["Start Listening", "No transcriptions yet — they will appear here as you dictate"]
+
+        let title = try XCTUnwrap(idle.titleWithShortcutLabel(fn, besideLines: lines))
+        XCTAssertEqual(title.string, "Start Listening\tfn")
+        let widest = (lines[1] as NSString).size(withAttributes: [.font: NSFont.menuFont(ofSize: 0)]).width
+        let style = title.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+        XCTAssertGreaterThan(try XCTUnwrap(style?.tabStops.first?.location), widest)
+
+        XCTAssertNil(idle.titleWithShortcutLabel(controlOptionD, besideLines: lines))
+    }
+
     func testTheLabelFollowsTheTitleAtATabStop() {
         let title = MenuBarAction.title("Stop Listening", shortcut: "fn", endingAt: 240)
 
