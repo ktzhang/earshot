@@ -243,11 +243,8 @@ final class AppSettings: ObservableObject {
         }
         translateUnsupported = defaults.bool(forKey: translateUnsupportedKey)
         muteOutputWhileTalking = defaults.bool(forKey: muteOutputWhileTalkingKey)
-        if defaults.object(forKey: pauseBeforeInsertingKey) != nil {
-            pauseBeforeInserting = BatchRules.validSilenceDuration(defaults.double(forKey: pauseBeforeInsertingKey))
-        } else {
-            pauseBeforeInserting = BatchRules.defaultSilenceDuration
-        }
+        pauseBeforeInserting = BatchRules.validSilenceDuration(
+            defaults.object(forKey: pauseBeforeInsertingKey) as? Double ?? BatchRules.defaultSilenceDuration)
         listeningHotkey = defaults.dictionary(forKey: listeningHotkeyKey)
             .flatMap(ListeningHotkey.init(stored:))
         listeningMode = defaults.string(forKey: listeningModeKey)
