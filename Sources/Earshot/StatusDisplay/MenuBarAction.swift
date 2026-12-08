@@ -106,6 +106,22 @@ enum MenuBarAction: Equatable {
         return hotkey.sidedLabel
     }
 
+    /// The item's title with `shortcutLabel(_:)` drawn into it, or nil where
+    /// there is no label to draw.
+    ///
+    /// - Parameter lines: every title in the menu. The label stands past the
+    ///   widest, against the right edge where a key equivalent would sit, and
+    ///   never closer to this title than a key equivalent's gap.
+    func titleWithShortcutLabel(_ hotkey: ListeningHotkey?, besideLines lines: [String]) -> NSAttributedString? {
+        guard let label = shortcutLabel(hotkey) else { return nil }
+        let font = NSFont.menuFont(ofSize: 0)
+        func width(_ text: String) -> CGFloat { (text as NSString).size(withAttributes: [.font: font]).width }
+
+        let widest = lines.map(width).max() ?? 0
+        let needed = width(title) + 24 + width(label)
+        return Self.title(title, shortcut: label, endingAt: max(widest + 16, needed))
+    }
+
     /// A title with a shortcut at its right, in the grey of a key equivalent.
     ///
     /// - Parameter tabStop: where the label ends. The width of the widest line
