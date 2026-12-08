@@ -1,7 +1,7 @@
 import Foundation
 import PackagePlugin
 
-/// Builds the third-party license notice that ships inside `Overhear.app`.
+/// Builds the third-party license notice that ships inside `Earshot.app`.
 ///
 /// MIT and Apache-2.0 §4 both require the license text to travel with a binary
 /// distribution, so the notice has to be built from whatever is actually
@@ -11,7 +11,7 @@ import PackagePlugin
 /// Running as a build tool plugin rather than as a step in `scripts/build.sh`
 /// is what keeps a development build, `swift test` and the packaged app reading
 /// the same file: SwiftPM treats the generated text as a resource of the
-/// `Overhear` target, so `Bundle.module` finds it in all three. The packaged app
+/// `Earshot` target, so `Bundle.module` finds it in all three. The packaged app
 /// gets it for free too — the generated resource bundle is one of the
 /// `.build/release/*.bundle` directories `build.sh` already copies into
 /// `Contents/Resources`.
@@ -52,7 +52,7 @@ struct GenerateAcknowledgements: BuildToolPlugin {
 
     // MARK: - The resolved graph
 
-    /// Every package Overhear resolves, direct and transitive, keyed by identity.
+    /// Every package Earshot resolves, direct and transitive, keyed by identity.
     ///
     /// Read from the plugin context rather than by parsing `Package.resolved`,
     /// which would also mean guessing that checkouts live in `.build/checkouts`
@@ -90,7 +90,7 @@ struct GenerateAcknowledgements: BuildToolPlugin {
         for identity in resolved.keys.sorted() where manifest.packages[identity] == nil {
             Diagnostics.error("""
                 \(identity) is resolved but not classified in \(manifestPath.string). \
-                Add an entry saying whether it ships inside Overhear.app, so its license \
+                Add an entry saying whether it ships inside Earshot.app, so its license \
                 travels with the binary if it does.
                 """)
             failed = true
@@ -112,7 +112,7 @@ struct GenerateAcknowledgements: BuildToolPlugin {
             let licenseFiles = noticeFiles(in: package.directory)
             guard !licenseFiles.isEmpty else {
                 Diagnostics.error("""
-                    \(identity) ships inside Overhear.app but has no LICENSE or NOTICE file \
+                    \(identity) ships inside Earshot.app but has no LICENSE or NOTICE file \
                     in \(package.directory.string). Distributing it without its license text \
                     is what this file exists to prevent.
                     """)

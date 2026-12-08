@@ -4,7 +4,7 @@ A transcription arrives as a sentence: capital at the front, full stop at the
 end. That is right when dictation lands in an empty field and wrong the moment
 it lands halfway through something the user was already writing, where a
 capital in the middle of a line reads as a mistake rather than as speech.
-**Match the case of the current sentence** decides whether Overhear re-cases
+**Match the case of the current sentence** decides whether Earshot re-cases
 what it inserts to suit the sentence it is joining.
 
 The setting lives in **Settings… → General**, under the **Transcription**
@@ -42,10 +42,10 @@ The rule, in one place, so the scenarios below can be read against it:
   but not at the front, such as `iPhone`. The English `I`, alone or contracted
   — `I'm`, `I'll`, `I've`, `I'd`.
 - **Nothing else moves.** The rest of the transcription is untouched, and text
-  already in the field is never edited — Overhear cases what it is inserting,
+  already in the field is never edited — Earshot cases what it is inserting,
   not what it is inserting next to.
 - **Read, not remembered.** The sentence is read from the field at the moment
-  of insertion rather than from what Overhear inserted last, so a user who
+  of insertion rather than from what Earshot inserted last, so a user who
   types or moves the caret between utterances gets the case the caret asks for.
 - **Unreadable surroundings.** When the text around the caret cannot be read,
   the insertion is capitalised. There is no sentence to match, and a capital is
@@ -112,7 +112,7 @@ Assert: the insertion begins with a capital.
 Assert: the same holds for an empty browser text field and an empty Notes note.
 Assert: the same holds at the start of a document that already has text after
 the caret: `|the fox jumps` gets a capitalised insertion.
-Assert: the `the` that follows is left lowercase. Overhear does not edit what
+Assert: the `the` that follows is left lowercase. Earshot does not edit what
 is already there, even when the result reads oddly.
 
 ## A new line starts a new sentence
@@ -347,7 +347,7 @@ Assert: the second insertion is capitalised — the first ended with a full stop
 so the second starts a sentence.
 Assert: the third is capitalised too, because nothing precedes it.
 Assert: typing `, ` at the end of the document and dictating again gets a
-lowercased insertion — the field is read, not what Overhear did last.
+lowercased insertion — the field is read, not what Earshot did last.
 Assert: switching to another application between utterances cases against that
 application's field.
 
@@ -413,7 +413,7 @@ entry pasted into an empty document arrives capitalised.
 Assert: the transcription is inserted capitalised, rather than lowercased on a
 guess about what precedes it.
 Assert: no error is shown and dictation stays active.
-Assert: the same holds in any other field whose contents Overhear cannot read,
+Assert: the same holds in any other field whose contents Earshot cannot read,
 including a password field and a canvas-drawn editor in a browser.
 
 A capital is what the transcription arrived with. Falling back to it means an

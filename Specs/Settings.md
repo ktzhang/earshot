@@ -54,7 +54,7 @@ Assert: the hotkey row shows the combination as symbols, or **Record
 Shortcut** when none is set.
 Assert: **Always-on listening** is what a fresh install has.
 Assert: **Always-on listening** carries an explanation below it, reading
-"Overhear keeps listening in the background. Use the menu or the hotkey to
+"Earshot keeps listening in the background. Use the menu or the hotkey to
 turn listening on and off."
 Assert: the explanation sits with the option it describes, the way each
 transcription setting's does.
@@ -82,7 +82,7 @@ Assert: turning it back on makes the overlay reappear while dictation is active.
 ## Start listening on launch
 
 1. Open **Settings… → General** and turn **Start listening on launch** off.
-2. Quit Overhear and open it again.
+2. Quit Earshot and open it again.
 3. Wait for loading to finish.
 
 Assert: dictation does not activate on its own.
@@ -94,12 +94,12 @@ listening** is chosen — below.
 
 ## No hotkey is set on a fresh install
 
-1. Install Overhear fresh and open **Settings… → General**.
+1. Install Earshot fresh and open **Settings… → General**.
 
 Assert: the hotkey row reads **Record Shortcut** rather than a combination.
 Assert: no combination starts listening until one is recorded.
 
-Overhear ships without a default deliberately: any combination we picked
+Earshot ships without a default deliberately: any combination we picked
 might already belong to the app the user is typing in.
 
 ## Records a hotkey
@@ -154,7 +154,7 @@ which the menu says in the line **Set a Listening Hotkey…** —
 1. Record ⌃⌥D and confirm it toggles listening.
 2. Open **Settings… → General** and record ⌃⌥L instead.
 
-Assert: ⌃⌥L toggles listening without relaunching Overhear.
+Assert: ⌃⌥L toggles listening without relaunching Earshot.
 Assert: ⌃⌥D does nothing.
 Assert: no engine reload happens, and dictation in progress is unaffected.
 
@@ -203,7 +203,7 @@ Assert: the value it ends on is the one that takes effect on the next launch.
    order, since the last of those disables one of the toggles — pick a
    different cancel word, activate a different model, and change the language
    selection.
-2. Quit Overhear and open it again.
+2. Quit Earshot and open it again.
 3. Open each settings pane.
 
 Assert: every changed setting keeps its new value.

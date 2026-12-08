@@ -1,17 +1,22 @@
 ACKNOWLEDGEMENTS
 
-Overhear is built on open source, and runs models trained by other people.
+Earshot is built on open source, and runs models trained by other people.
 This file records what it uses and under what terms.
 
-Overhear itself is MIT licensed, Copyright (c) 2026 Rafal Cymerys. The full
-text is in LICENSE at the root of the project:
+Earshot itself is MIT licensed. It began as a copy of Overhear, Copyright (c)
+2026 Rafal Cymerys, whose license it carries. The full text is in LICENSE at
+the root of the project:
+
+    https://github.com/ktzhang/earshot
+
+Overhear:
 
     https://github.com/rafalcymerys/overhear
 
 
 SPEECH AND WAKE WORD MODELS
 
-Overhear is compatible with a variety of transcription and wake word models.
+Earshot is compatible with a variety of transcription and wake word models.
 The models are not distributed as a part of the application, however, they may
 be downloaded on demand through the application's user interface.
 

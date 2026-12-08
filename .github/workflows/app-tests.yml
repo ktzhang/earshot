@@ -53,7 +53,7 @@ jobs:
       - name: Cache Whisper model
         uses: actions/cache@v4
         with:
-          path: ~/Library/Application Support/Overhear
+          path: ~/Library/Application Support/Earshot
           key: whisperkit-base
 
       - name: Fetch ONNX Runtime
@@ -61,5 +61,5 @@ jobs:
 
       - name: Run tests with real models
         env:
-          OVERHEAR_RUN_MODEL_TESTS: "1"
+          EARSHOT_RUN_MODEL_TESTS: "1"
         run: swift test

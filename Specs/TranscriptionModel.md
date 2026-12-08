@@ -2,7 +2,7 @@
 
 Choosing which model transcribes speech. The **Transcription** pane states the
 active model at the top, offers its language selection beneath it, and lists
-every model Overhear can run below that, grouped by the engine that runs it.
+every model Earshot can run below that, grouped by the engine that runs it.
 Each model can be downloaded, activated and removed.
 
 > Terminology: "engine" here means a transcription backend — Whisper or
@@ -85,7 +85,7 @@ Assert: the collapsed state is remembered the next time the pane is opened.
 
 ## Model states on a fresh install
 
-1. Remove `~/Library/Application Support/Overhear/`.
+1. Remove `~/Library/Application Support/Earshot/`.
 2. Complete setup, taking the preselected Whisper Base.
 3. Open **Settings… → Transcription**.
 
@@ -252,7 +252,7 @@ Assert: removal asks for confirmation and names the model and the space it
 frees.
 Assert: the row goes back to offering the download control.
 Assert: the model's files are gone from
-`~/Library/Application Support/Overhear/`.
+`~/Library/Application Support/Earshot/`.
 Assert: the active model is untouched and dictation still works.
 
 ## The active model cannot be removed
@@ -300,7 +300,7 @@ Assert: the download does not reload the model or interrupt dictation.
 ## The choice survives a restart
 
 1. Download and activate Whisper Small.
-2. Quit Overhear and open it again.
+2. Quit Earshot and open it again.
 3. Open **Settings… → Transcription**.
 
 Assert: the **Active Model** section still names Whisper Small.
@@ -309,10 +309,10 @@ Assert: the models downloaded before quitting are still listed as downloaded.
 
 ## The active model's files going missing is setup's problem
 
-1. Quit Overhear with Whisper Small active.
+1. Quit Earshot with Whisper Small active.
 2. Delete Whisper Small's files from
-   `~/Library/Application Support/Overhear/`.
-3. Open Overhear.
+   `~/Library/Application Support/Earshot/`.
+3. Open Earshot.
 
 Assert: the setup window opens rather than the settings pane fetching anything
 quietly — `Specs/Setup.md`.

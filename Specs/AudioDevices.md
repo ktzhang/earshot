@@ -6,11 +6,11 @@ another application.
 ## Uses the system default input
 
 1. Set a specific input device as the system default in System Settings.
-2. Open Overhear and start dictation.
+2. Open Earshot and start dictation.
 3. Say `HelloEn`.
 
 Assert: the utterance is transcribed.
-Assert: the macOS microphone indicator shows Overhear using the microphone.
+Assert: the macOS microphone indicator shows Earshot using the microphone.
 
 ## Losing the device stops dictation
 
@@ -82,7 +82,7 @@ waiting behind it.
 
 1. Disconnect every input device, including disabling the built-in microphone
    if possible.
-2. Open Overhear.
+2. Open Earshot.
 3. Wait ten seconds.
 
 Assert: the app does not crash.
@@ -101,7 +101,7 @@ Assert: the opening word is not clipped.
 ## Microphone shared with another application
 
 1. Start a call in another application that holds the microphone.
-2. Start dictation in Overhear and say `HelloEn`.
+2. Start dictation in Earshot and say `HelloEn`.
 
 Assert: the utterance is transcribed.
 Assert: the other application keeps working.
@@ -110,8 +110,8 @@ Assert: the macOS microphone indicator stays on.
 ## Revoking microphone permission while running
 
 1. Start dictation and confirm the active state.
-2. Revoke Overhear's microphone access in System Settings.
-3. Return to Overhear and open the menu bar menu.
+2. Revoke Earshot's microphone access in System Settings.
+3. Return to Earshot and open the menu bar menu.
 
 Assert: dictation stops.
 Assert: the menu offers **Finish Setup…**.

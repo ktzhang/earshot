@@ -1,6 +1,4 @@
-# Overhear
-
-https://github.com/user-attachments/assets/cace2a45-962c-43e6-a9db-f6af1518350d
+# Earshot
 
 Dictation for macOS that lives in your menu bar. Launch it and it starts listening on
 its own. Whatever you say is transcribed and pasted into whichever text field is
@@ -9,12 +7,10 @@ works in the background, with no shortcuts or hotkeys to remember. Once you laun
 it just keeps transcribing anytime it hears you say something, and you can pause it at
 any time.
 
-I built it for myself, because I often jump between responding to Slack messages,
-writing documents, chatting with Claude and so on. Some of these tools require a push
-of a button, some don't offer a native transcription at all. The idea is to just launch
-it, and then talk to my computer whenever I need to enter text. It doesn't try to
-correct mistakes automatically, because it's usually easier to just use the keyboard
-for simple edits and fixes.
+Earshot began as a copy of [Overhear](https://github.com/rafalcymerys/overhear) by
+Rafal Cymerys, imported at its commit `ab4b4bf` under the MIT license, and has
+diverged since. It is its own app — its own name, bundle identifier and settings —
+so it can sit beside an installed Overhear without the two sharing permissions.
 
 Speech recognition runs locally. Transcription runs on the Neural Engine through
 CoreML, with a choice of two engines — [WhisperKit](https://github.com/argmaxinc/WhisperKit)
@@ -38,10 +34,10 @@ and everything after that is offline.
   five sizes; Parakeet is considerably faster and covers English or twenty-four
   languages. You pick one in Settings and can swap it at any time.
 - **Push to talk, if you'd rather.** Always-on listening is the default, but you can
-  record a hotkey and switch to **Hold to talk**: Overhear then listens only while
+  record a hotkey and switch to **Hold to talk**: Earshot then listens only while
   you hold the key, and transcribes what you said when you let go.
 
-Overhear is built from source (see below) and is not code-signed, so installing it
+Earshot is built from source (see below) and is not code-signed, so installing it
 means clearing the quarantine flag yourself.
 
 ## Requirements
@@ -61,7 +57,7 @@ launch:
 ```bash
 ./scripts/fetch-onnxruntime.sh
 swift build
-.build/debug/Overhear
+.build/debug/Earshot
 ```
 
 ONNX Runtime is vendored, because the Swift package that used to provide it was
@@ -83,8 +79,8 @@ Transcription tests are opt-in, because they pull down a few hundred megabytes o
 model weights:
 
 ```bash
-OVERHEAR_RUN_MODEL_TESTS=1 swift test --filter WhisperTranscriberTests
-OVERHEAR_RUN_MODEL_TESTS=1 swift test --filter ParakeetTranscriberTests
+EARSHOT_RUN_MODEL_TESTS=1 swift test --filter WhisperTranscriberTests
+EARSHOT_RUN_MODEL_TESTS=1 swift test --filter ParakeetTranscriberTests
 ```
 
 ### Linting
@@ -105,8 +101,8 @@ To create a distributable `.app` bundle:
 
 This produces a `dist/` folder containing:
 
-- `Overhear.app`: the app bundle — a single self-contained binary
-- `Overhear.zip`: zipped archive of the app
+- `Earshot.app`: the app bundle — a single self-contained binary
+- `Earshot.zip`: zipped archive of the app
 
 The bundle is signed with the first Developer ID Application certificate in
 your keychain, or with the one you name:
@@ -126,24 +122,24 @@ To wrap the built bundle in a drag-to-install disk image:
 ./scripts/make-dmg.sh
 ```
 
-This adds `dist/Overhear.dmg`, containing the app next to an `Applications`
+This adds `dist/Earshot.dmg`, containing the app next to an `Applications`
 shortcut. Both artifacts are also built by the **Release build** workflow on
 every push to `main`; pushing a `v*` tag attaches them to a GitHub Release.
 
 ## Installing on Another Mac
 
-1. Open `Overhear.dmg` and drag Overhear to Applications (or unzip
-   `Overhear.zip`)
+1. Open `Earshot.dmg` and drag Earshot to Applications (or unzip
+   `Earshot.zip`)
 2. Clear the quarantine flag (required for unsigned apps):
    ```bash
-   xattr -cr /Applications/Overhear.app
+   xattr -cr /Applications/Earshot.app
    ```
-3. Open `Overhear.app`. A setup window lists the four things dictation needs: a
+3. Open `Earshot.app`. A setup window lists the four things dictation needs: a
    **transcription model**, the **Hot Word models** that hear your cancel word,
    and the **Microphone** and **Accessibility** permissions — to hear you, and
    to paste transcriptions into your apps. All four are required before
    dictation starts.
-4. Pick a model and it downloads into `~/Library/Application Support/Overhear`,
+4. Pick a model and it downloads into `~/Library/Application Support/Earshot`,
    which you can do while granting the permissions. Nothing is fetched until you
    ask for it, apart from the Hot Word models: there is nothing to choose about
    those, so their card starts on its own and shows its progress alongside the
@@ -185,7 +181,7 @@ Settings is split into three panes.
 **Transcription**
 
 - **Active Model**: which model transcribes, with the languages it recognizes and whether it can translate. Selecting languages narrows what the engine is given — fewer languages improves accuracy, and at least one must be selected.
-- **Available Models**: everything Overhear can run, grouped by engine, each one downloadable and removable. Whisper offers Tiny, Base, Base English, Small and Large v3 Turbo. Parakeet offers TDT 0.6B v2 for English and v3 across twenty-four languages. One model is active at a time, and the active one can't be removed.
+- **Available Models**: everything Earshot can run, grouped by engine, each one downloadable and removable. Whisper offers Tiny, Base, Base English, Small and Large v3 Turbo. Parakeet offers TDT 0.6B v2 for English and v3 across twenty-four languages. One model is active at a time, and the active one can't be removed.
 
 A model that doesn't support a language you've selected leaves it inert rather than
 forgetting it — going back to a model that does brings it back. Translation is
@@ -194,7 +190,7 @@ Whisper's alone, so the toggle sits disabled under Parakeet.
 **Hot Words**
 
 - **Cancel word**: which phrase discards the current utterance, or **None** to turn cancelling off. Four are built in: Alexa, Hey Jarvis, Hey Mycroft, Hey Rhasspy.
-- **Custom Hot Words**: install extra [openwakeword](https://github.com/dscripka/openWakeWord) `.onnx` models from a file or a URL to use as the cancel word. Installed models are stored in `~/Library/Application Support/Overhear/models/`.
+- **Custom Hot Words**: install extra [openwakeword](https://github.com/dscripka/openWakeWord) `.onnx` models from a file or a URL to use as the cancel word. Installed models are stored in `~/Library/Application Support/Earshot/models/`.
 
 Changing the cancel word or the language set restarts the engine automatically, which takes a
 moment while the models reload. Activating a different model reloads it right away. The

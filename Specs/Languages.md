@@ -174,7 +174,7 @@ A reload that fails shows the failure in the menu bar and does not resume.
 ## Language selection survives a restart
 
 1. Select a distinctive set of languages, such as German and Japanese.
-2. Quit Overhear and open it again.
+2. Quit Earshot and open it again.
 3. Open **Settings… → Transcription**.
 
 Assert: the same set is selected.

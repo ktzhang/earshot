@@ -2,7 +2,7 @@
 
 Dictation rarely lands in an empty field. It arrives at the end of a
 half-written sentence, or in the middle of one the user has gone back to.
-**Ensure spaces around inserted text** decides whether Overhear separates what it
+**Ensure spaces around inserted text** decides whether Earshot separates what it
 inserts from what is already there.
 
 The setting lives in **Settings… → General**, under the **Transcription**
@@ -25,7 +25,7 @@ The rule, in one place, so the scenarios below can be read against it:
 - **Scripts that separate words without spaces.** Nothing is added between two
   characters of such a script — Chinese, Japanese, Thai.
 - **Read, not remembered.** Both sides are read from the field at the moment
-  of insertion rather than from what Overhear inserted last, so a user who
+  of insertion rather than from what Earshot inserted last, so a user who
   types or moves the caret between utterances gets the spacing the caret asks
   for.
 - **Unreadable surroundings.** When the text around the caret cannot be read,
@@ -164,7 +164,7 @@ Assert: selecting to the end of the document gets no trailing space.
 4. Say `SentenceEn`.
 
 Assert: a space is added after the comma that was typed, because that is what
-the field says — not withheld on the grounds that Overhear inserted the text
+the field says — not withheld on the grounds that Earshot inserted the text
 before it.
 Assert: moving the caret to the start of the document between utterances gets
 no leading space and a trailing one.
@@ -206,7 +206,7 @@ visible edit.
    way to get one.
 
 Assert: the insertion has one space before it, whether the space came from the
-transcription or from Overhear.
+transcription or from Earshot.
 Assert: a transcription that begins with `.` `,` or another attaching mark is
 inserted with no space before it.
 Assert: a transcription that ends with a space is not given a second one when
@@ -235,7 +235,7 @@ live transcription.
 Assert: the entry in the menu is unchanged — the space is added on the way
 into the document, not stored with the transcription.
 Assert: **Last Transcriptions** shows every entry as transcribed, with no
-leading or trailing space of Overhear's making.
+leading or trailing space of Earshot's making.
 
 ## An application that does not expose its text
 
@@ -245,7 +245,7 @@ leading or trailing space of Overhear's making.
 Assert: the transcription is inserted.
 Assert: nothing is added on either side, rather than a space guessed at.
 Assert: no error is shown and dictation stays active.
-Assert: the same holds in any other field whose contents Overhear cannot read,
+Assert: the same holds in any other field whose contents Earshot cannot read,
 including a password field and a canvas-drawn editor in a browser.
 
 ## An Electron application

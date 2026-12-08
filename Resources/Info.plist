@@ -2,27 +2,27 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleIconFile</key>
-    <string>AppIcon</string>
-    <key>CFBundleName</key>
-    <string>Overhear</string>
-    <key>CFBundleIdentifier</key>
-    <string>com.cymerys.overhear</string>
-    <key>CFBundleVersion</key>
-    <string>1</string>
-    <key>CFBundleShortVersionString</key>
-    <string>1.3.1</string>
-    <key>LSUIElement</key>
-    <true/>
-    <key>LSArchitecturePriority</key>
-    <array>
-        <string>arm64</string>
-    </array>
-    <key>LSRequiresNativeExecution</key>
-    <true/>
-    <key>NSHumanReadableCopyright</key>
-    <string>Copyright © 2026 Rafal Cymerys. All rights reserved.</string>
-    <key>NSMicrophoneUsageDescription</key>
-    <string>Overhear needs microphone access to listen for the wake word and transcribe your speech.</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.ktzhang.earshot</string>
+	<key>CFBundleName</key>
+	<string>Earshot</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSArchitecturePriority</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>LSRequiresNativeExecution</key>
+	<true/>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Based on Overhear, copyright © 2026 Rafal Cymerys. MIT License.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Earshot needs microphone access to listen for the wake word and transcribe your speech.</string>
 </dict>
 </plist>

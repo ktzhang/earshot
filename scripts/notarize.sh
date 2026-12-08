@@ -3,10 +3,10 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-APP_DIR="$PROJECT_DIR/dist/Overhear.app"
-ZIP_PATH="$PROJECT_DIR/dist/Overhear.zip"
-DMG_PATH="$PROJECT_DIR/dist/Overhear.dmg"
-ENTITLEMENTS="$PROJECT_DIR/Resources/Overhear.entitlements"
+APP_DIR="$PROJECT_DIR/dist/Earshot.app"
+ZIP_PATH="$PROJECT_DIR/dist/Earshot.zip"
+DMG_PATH="$PROJECT_DIR/dist/Earshot.dmg"
+ENTITLEMENTS="$PROJECT_DIR/Resources/Earshot.entitlements"
 
 # The certificate and the notary credentials are the caller's, never this
 # repository's: a Developer ID in here would be wrong for anyone who forks it
@@ -114,7 +114,7 @@ notarize() {
     fi
 }
 
-echo "=== Signing Overhear.app ==="
+echo "=== Signing Earshot.app ==="
 echo "Identity: $IDENTITY"
 
 # --options runtime is what notarization requires; --timestamp is what keeps
@@ -131,7 +131,7 @@ codesign --force --options runtime --timestamp \
 codesign --verify --strict --verbose=2 "$APP_DIR"
 
 echo ""
-echo "=== Notarizing Overhear.app ==="
+echo "=== Notarizing Earshot.app ==="
 
 # ditto rather than zip(1): the submission has to carry the bundle's metadata,
 # and the zip build.sh makes for distribution does not.
@@ -143,10 +143,10 @@ notarize "$WORK_DIR/submission.zip"
 # is why make-dmg.sh runs here rather than before notarization.
 xcrun stapler staple "$APP_DIR"
 rm -f "$ZIP_PATH"
-(cd "$PROJECT_DIR/dist" && ditto -c -k --keepParent Overhear.app Overhear.zip)
+(cd "$PROJECT_DIR/dist" && ditto -c -k --keepParent Earshot.app Earshot.zip)
 
 echo ""
-echo "=== Notarizing Overhear.dmg ==="
+echo "=== Notarizing Earshot.dmg ==="
 "$SCRIPT_DIR/make-dmg.sh" > /dev/null
 codesign --force --timestamp --sign "$IDENTITY" "$DMG_PATH"
 notarize "$DMG_PATH"

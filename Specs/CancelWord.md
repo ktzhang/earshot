@@ -84,7 +84,7 @@ Assert: the utterance is transcribed and inserted, Alexa included.
 Assert: no cancelled state is shown.
 Assert: the explanation under the picker says nothing will discard an
 utterance.
-Assert: after quitting and reopening Overhear, **Cancel word** is still None.
+Assert: after quitting and reopening Earshot, **Cancel word** is still None.
 
 Setting a word again brings cancelling back after the reload. **Stop
 Listening** still discards what was being said.

@@ -1,10 +1,10 @@
-# Overhear — Architecture
+# Earshot — Architecture
 
 A macOS menu bar app for dictation. Click to start listening, speak naturally, and your words are transcribed and pasted into whatever text field is active.
 
 ## Core Concept
 
-Overhear runs silently in the menu bar. Clicking **Start Listening** enters dictation mode: the app continuously captures speech in batches, transcribes each batch when you pause, and injects the text into the focused application. Clicking **Stop Listening** (or pressing Stop in the overlay) deactivates dictation. If **Start listening on launch** is enabled (the default), the app activates dictation by itself as soon as the engine finishes loading.
+Earshot runs silently in the menu bar. Clicking **Start Listening** enters dictation mode: the app continuously captures speech in batches, transcribes each batch when you pause, and injects the text into the focused application. Clicking **Stop Listening** (or pressing Stop in the overlay) deactivates dictation. If **Start listening on launch** is enabled (the default), the app activates dictation by itself as soon as the engine finishes loading.
 
 During dictation, saying the **cancel word** — "Alexa" by default — discards whatever is currently being heard or transcribed. The batch is dropped and the app returns to the ready state, still listening for the next utterance. The cancel word is configurable in Settings: four openWakeWord models are offered built in (Alexa, Hey Jarvis, Hey Mycroft, Hey Rhasspy), and additional `.onnx` models can be installed. It can also be set to None, in which case the engine loads no word model and a batch ends only on a pause or a stop. See [Hot Words](#hot-words).
 
@@ -16,7 +16,7 @@ Everything runs in a single Swift app. Audio capture, wake word detection and tr
 
 ```
 +-------------------------------------------------------------+
-|                      Overhear (Swift)                        |
+|                      Earshot (Swift)                        |
 |                                                              |
 |  AppDelegate ── menu bar, permissions, engine lifecycle      |
 |       │                                                      |
@@ -46,7 +46,7 @@ That boundary is also what makes the engine testable: `DictationEngineTests` dri
 
 ONNX Runtime used to come from `onnxruntime-swift-package-manager`, which was taken down in November 2026. Its Objective-C bindings are now vendored from the main ONNX Runtime repository, and the runtime itself is Microsoft's macOS release, which `scripts/fetch-onnxruntime.sh` downloads, checks against a pinned checksum and wraps as an xcframework before the first build.
 
-Everything else links statically, so the built `.app` is the binary, ONNX Runtime's framework in `Contents/Frameworks`, `Info.plist`, the icon, and the resource bundles SwiftPM produces for targets that carry resources — including Overhear's own, which holds the generated `Acknowledgements.txt`.
+Everything else links statically, so the built `.app` is the binary, ONNX Runtime's framework in `Contents/Frameworks`, `Info.plist`, the icon, and the resource bundles SwiftPM produces for targets that carry resources — including Earshot's own, which holds the generated `Acknowledgements.txt`.
 
 Every package above except SwiftLintPlugins ships inside the app, so its license text has to ship too. `Resources/acknowledgements.json` records which resolved packages ship and which are build-time only; the `GenerateAcknowledgements` build plugin reconciles that file against the resolved graph on every build and fails with a diagnostic when the two disagree, so adding a dependency without classifying it breaks the build rather than quietly shipping an incomplete notice. See [Licensing](#licensing).
 
@@ -95,7 +95,7 @@ behaviour — a spec has one obvious place to land.
 
 | File | Role |
 |---|---|
-| `OverhearApp.swift` | App entry point, accessory (no dock icon) |
+| `EarshotApp.swift` | App entry point, accessory (no dock icon) |
 | `AppDelegate.swift` | Menu bar setup, setup gate, wake word fetch, engine lifecycle, settings observation |
 | `AppState.swift` | Observable state enum: stopped, loading, idle, ready, listening, transcribing, error |
 | `AboutWindow.swift` | The About window and the build's name, version and copyright |
@@ -300,7 +300,7 @@ Casing runs before spacing and both run off one read of the field. Two reads wou
 
 Chromium is the exception that needs asking. Chrome and every Electron app — Slack, VS Code, Linear — keep their accessibility tree unbuilt until a client asks for it by name, since maintaining it costs memory in every renderer, and they ignore the ordinary signs of being read. So a read that comes back with nothing at all is followed by setting `AXManualAccessibility` on the focused application, once per process, and reading again. The tree is built after the attribute is set rather than during it, so the utterance that prompted the asking can still go in unspaced; the next one lands in a window that answers. Applications that are not Chromium ignore the attribute, which makes it a question that answers itself.
 
-Read on every insertion rather than remembered from the last one, so someone who types a comma or moves the caret between utterances gets the spacing their caret asks for. Overhear already holds the Accessibility grant the synthetic Cmd+V needs, so this asks nothing more of the user.
+Read on every insertion rather than remembered from the last one, so someone who types a comma or moves the caret between utterances gets the spacing their caret asks for. Earshot already holds the Accessibility grant the synthetic Cmd+V needs, so this asks nothing more of the user.
 
 ## Settings
 
@@ -328,7 +328,7 @@ The engine takes its language set, cancel word and model when it starts, so chan
 
 `AppSettings.listeningHotkey` is empty on a fresh install and stays that way until the user records one: any default might already belong to the app they are typing in, and a hotkey in the way is worse than one that has to be recorded.
 
-`ListeningHotkeyMonitor` watches for it with a `CGEvent` session tap rather than `RegisterEventHotKey`, which cannot register a modifier held on its own, or `NSEvent.addGlobalMonitorForEvents`, which only watches — so the keystroke would land in whatever the user was typing into as well. The tap needs Accessibility, which Overhear already has for the synthetic Cmd+V behind text injection; `update(_:)` builds one whenever it is called without one, so the launch that grants the permission is the launch where a stored hotkey starts working.
+`ListeningHotkeyMonitor` watches for it with a `CGEvent` session tap rather than `RegisterEventHotKey`, which cannot register a modifier held on its own, or `NSEvent.addGlobalMonitorForEvents`, which only watches — so the keystroke would land in whatever the user was typing into as well. The tap needs Accessibility, which Earshot already has for the synthetic Cmd+V behind text injection; `update(_:)` builds one whenever it is called without one, so the launch that grants the permission is the launch where a stored hotkey starts working.
 
 Two shapes of combination, and they behave differently at the tap. A key with modifiers is swallowed — the press never reaches the app underneath, and the repeats of a held key go with it, so holding it down is one press however long it lasts; its key up is swallowed too, matched on the key alone, because a hand coming off ⌃⌥D rarely lets go of all three at once and a release read as somebody else's would leave a hold running with nobody holding it. A modifier held on its own is passed on: it types nothing, and every app tracks which modifiers are down, so swallowing it would leave them believing it still is. That shape is what hold to talk wants — a key that types nothing while it is down.
 
@@ -356,9 +356,9 @@ In hold to talk the menu offers no toggle at all — an item that started dictat
 
 The cancel word is an openWakeWord model. Four are offered built in: Alexa, Hey Jarvis, Hey Mycroft, Hey Rhasspy.
 
-They are **downloaded on first launch rather than shipped inside the app**, which is a licensing decision, not a size one. openWakeWord's pre-trained word models are CC BY-NC-SA 4.0 — only the melspectrogram and Google embedding models are Apache 2.0 — so bundling them would attach those terms to a distribution of Overhear itself. `WakeWordSetup` fetches them from openWakeWord's own release assets.
+They are **downloaded on first launch rather than shipped inside the app**, which is a licensing decision, not a size one. openWakeWord's pre-trained word models are CC BY-NC-SA 4.0 — only the melspectrogram and Google embedding models are Apache 2.0 — so bundling them would attach those terms to a distribution of Earshot itself. `WakeWordSetup` fetches them from openWakeWord's own release assets.
 
-Custom models can be added in Settings, either from a local `.onnx` file or by URL. They land in the same directory, `~/Library/Application Support/Overhear/models/`, and `HotWordService` lists every `.onnx` file there at launch. The display name is derived from the filename — `my_word.onnx` becomes "My Word". Removing a custom word deletes the file; if it was the selected cancel word, the selection falls back to Alexa.
+Custom models can be added in Settings, either from a local `.onnx` file or by URL. They land in the same directory, `~/Library/Application Support/Earshot/models/`, and `HotWordService` lists every `.onnx` file there at launch. The display name is derived from the filename — `my_word.onnx` becomes "My Word". Removing a custom word deletes the file; if it was the selected cancel word, the selection falls back to Alexa.
 
 Built-in words are stored in settings by name (`alexa`) so the stored value stays readable; `HotWord.modelPath` resolves that to the downloaded file. Custom words already carry an absolute path and are used as-is.
 
@@ -395,7 +395,7 @@ Because they are a requirement, setup finishing and the engine starting are not 
 
 ## Testing
 
-`swift test` runs the suite. `Tests/OverhearTests/` mirrors the source layout, so a file and the tests that cover it sit at the same path under each — with `Support/` holding the harnesses and fakes the suites share. The scenarios come from `Specs/`, and the audio they name is loaded from `Specs/Fixtures/Synthetic` through `SyntheticSample`, so a spec and the test that covers it are hearing the same recording. The interesting parts:
+`swift test` runs the suite. `Tests/EarshotTests/` mirrors the source layout, so a file and the tests that cover it sit at the same path under each — with `Support/` holding the harnesses and fakes the suites share. The scenarios come from `Specs/`, and the audio they name is loaded from `Specs/Fixtures/Synthetic` through `SyntheticSample`, so a spec and the test that covers it are hearing the same recording. The interesting parts:
 
 - `WakeWordDetectorTests` — the golden test for the openWakeWord port, asserting against scores measured from openWakeWord's own implementation, and that each word model hears only its own phrase.
 - `DictationEngineTests` — drives the loop with a scripted audio source and real wake word models: batching, the thirty-second cap, silence and levels below the speech threshold, the stop rules, and losing and regaining the microphone.
@@ -406,19 +406,19 @@ Because they are a requirement, setup finishing and the engine starting are not 
 - `InsertionSpacingTests` — `Specs/Spacing.md` with the caret placed by hand: every character that suppresses a space and which side it speaks for, text that arrives with its own spacing, and the script boundaries that are word boundaries. `TextInjectorTests` covers the rest of the path, that the spaced string is what reaches the pasteboard. Reading the caret out of a real application stays manual.
 - `DecodePolicyTests` — the table above, including that a misdetected language is never forced to English.
 - `ChunkAccumulatorTests` — that no sample is lost or duplicated across awkward buffer boundaries.
-- `WhisperTranscriberTests` — real WhisperKit, opt-in via `OVERHEAR_RUN_MODEL_TESTS=1` because it downloads model weights: the language scenarios from `Specs/Languages.md`, and what a cough comes back as, and that `load()` leaves the weights in memory so the first batch costs what the second one does.
+- `WhisperTranscriberTests` — real WhisperKit, opt-in via `EARSHOT_RUN_MODEL_TESTS=1` because it downloads model weights: the language scenarios from `Specs/Languages.md`, and what a cough comes back as, and that `load()` leaves the weights in memory so the first batch costs what the second one does.
 - `WhisperConfigurationTests` — the same claim without the weights: that the configuration handed to WhisperKit resolves to loading, for every Whisper model in the catalogue. Fast, so it runs everywhere.
 - `HotkeyRecorderTests` and `ListeningHotkeyTests` — `Specs/Settings.md` without a keyboard: which presses are a shortcut, which are refused and why, and that a combination survives storage with the key code that tells Right Option from Left.
 - `ListeningHotkeyMonitorTests` — what the tap makes of a press and a release, driven with synthesised `CGEvent`s: one press however long a key is held, a release matched on the key alone, and what is swallowed rather than left to the app underneath. Building the tap needs Accessibility and a real keystroke, so that part stays manual.
 - `HoldToTalkTests` — `Specs/Dictation.md` on the ending a release means: what it keeps that stopping discards, that the session ends with the batch it ended, and that a tap with no speech in it leaves nothing behind.
-- `AudioCaptureTests` — the real microphone, opt-in via `OVERHEAR_RUN_AUDIO_TESTS=1` because CI has no input device.
+- `AudioCaptureTests` — the real microphone, opt-in via `EARSHOT_RUN_AUDIO_TESTS=1` because CI has no input device.
 
 ## Licensing
 
-Overhear is MIT. Every package it links is MIT or Apache-2.0, and both licenses require their text to travel with a binary distribution, so `Acknowledgements.txt` is generated into the app at build time rather than maintained by hand:
+Earshot is MIT. Every package it links is MIT or Apache-2.0, and both licenses require their text to travel with a binary distribution, so `Acknowledgements.txt` is generated into the app at build time rather than maintained by hand:
 
 - `Resources/acknowledgements.json` — which resolved packages ship, and why the others don't.
-- `Resources/acknowledgements-preamble.txt` — the hand-written part: Overhear's own terms, and credit for the transcription and wake word models, which are downloaded on demand rather than bundled.
+- `Resources/acknowledgements-preamble.txt` — the hand-written part: Earshot's own terms, and credit for the transcription and wake word models, which are downloaded on demand rather than bundled.
 - `Plugins/GenerateAcknowledgements` — reconciles the manifest against the resolved graph, then drives the script below. Errors on an unclassified package, a stale entry, or a shipping package with no license file.
 - `scripts/generate-acknowledgements.sh` — concatenates each package's `LICENSE*` and `NOTICE*` under the preamble.
 
@@ -437,6 +437,6 @@ swift package plugin --allow-writing-to-package-directory swiftlint lint
 ```bash
 ./scripts/fetch-onnxruntime.sh  # once, before the first build
 swift build                     # builds the app
-.build/debug/Overhear           # run it
+.build/debug/Earshot           # run it
 ./scripts/build.sh              # release .app bundle in dist/
 ```

@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Writes the third-party license notice bundled into Overhear.app.
+# Writes the third-party license notice bundled into Earshot.app.
 #
 # Invoked by the GenerateAcknowledgements build tool plugin, which decides
 # which packages ship and where their license files are; this script only

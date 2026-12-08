@@ -8,7 +8,7 @@ as a different icon.
 
 ## Menu bar icon reflects the engine state
 
-1. Open Overhear with setup complete and watch the icon through a full cycle:
+1. Open Earshot with setup complete and watch the icon through a full cycle:
    loading, idle, start dictation, speak, pause for transcription, say the
    cancel word.
 
@@ -25,7 +25,7 @@ state that is not coloured.
 
 ## Setting up shows an exclamation
 
-1. Open Overhear with a permission missing or no model downloaded.
+1. Open Earshot with a permission missing or no model downloaded.
 2. Look at the menu bar icon.
 
 Assert: the icon is a red circle with an exclamation mark through it, larger
@@ -37,11 +37,11 @@ Assert: revoking a permission after setup was finished brings it back.
 
 ## A Hot Word model that will not load shows the same exclamation
 
-1. Quit Overhear after a completed setup.
+1. Quit Earshot after a completed setup.
 2. Truncate `melspectrogram.onnx` in
-   `~/Library/Application Support/Overhear/models/` to a few bytes, so the file
+   `~/Library/Application Support/Earshot/models/` to a few bytes, so the file
    is there but will not load.
-3. Open Overhear.
+3. Open Earshot.
 4. Look at the menu bar icon, then click it.
 
 Assert: the icon shows the exclamation rather than the idle dot.
@@ -59,11 +59,11 @@ transcription model from disk and opens the setup window.
 
 ## A transcription model that will not load shows the same exclamation
 
-1. Quit Overhear after a completed setup, with Whisper Base active.
+1. Quit Earshot after a completed setup, with Whisper Base active.
 2. Truncate `AudioEncoder.mlmodelc/model.mil` in Whisper Base's folder under
-   `~/Library/Application Support/Overhear/whisper/` to a few bytes, so the
+   `~/Library/Application Support/Earshot/whisper/` to a few bytes, so the
    folder still holds its `.mlmodelc` bundles but Whisper cannot load them.
-3. Open Overhear.
+3. Open Earshot.
 4. Look at the menu bar icon, then click it.
 
 Assert: the icon shows the exclamation rather than the idle dot.
@@ -84,7 +84,7 @@ transcription model from disk and opens the setup window.
 1. Start dictation with TextEdit focused and the overlay shown.
 2. Say `HelloEn`, pause two seconds, and let it arrive.
 3. Delete the active model's folder under
-   `~/Library/Application Support/Overhear/whisper/` while dictation is still
+   `~/Library/Application Support/Earshot/whisper/` while dictation is still
    running.
 4. Say `SentenceEn` and pause two seconds.
 
@@ -112,7 +112,7 @@ would not load.
 
 ## Loading is told apart from idle
 
-1. Open Overhear with setup complete and watch the icon before the model
+1. Open Earshot with setup complete and watch the icon before the model
    finishes loading.
 
 Assert: the dot pulses while the model loads and is still once it is ready.
@@ -127,7 +127,7 @@ because nothing here knows how long the load will take.
 2. Click the menu bar icon.
 
 Assert: the menu offers **Start Listening**, **Last Transcriptions**,
-**Settings…**, **About Overhear** and **Quit Overhear**.
+**Settings…**, **About Earshot** and **Quit Earshot**.
 Assert: with no transcriptions yet, the menu says so under
 **Last Transcriptions**.
 Assert: **Hold to talk** puts its own line in the first item's place instead —
@@ -135,7 +135,7 @@ below.
 
 ## Menu contents while the model loads
 
-1. Open Overhear with setup complete.
+1. Open Earshot with setup complete.
 2. Click the menu bar icon before the icon's dot stops pulsing.
 
 Assert: **Start Listening** is replaced by **Loading the model…**, which is not
@@ -218,8 +218,8 @@ missing, not only a permission — the Hot Word models included —
 
 ## Menu contents when a Hot Word model is missing
 
-1. Delete `~/Library/Application Support/Overhear/models/*.onnx` and open
-   Overhear offline, with setup otherwise complete.
+1. Delete `~/Library/Application Support/Earshot/models/*.onnx` and open
+   Earshot offline, with setup otherwise complete.
 2. Click the menu bar icon.
 
 Assert: the icon shows the setup exclamation, not the engine error state.
@@ -253,7 +253,7 @@ Assert: no new entry is added.
 ## Recent transcriptions clear on quit
 
 1. Dictate several utterances.
-2. Quit Overhear and open it again.
+2. Quit Earshot and open it again.
 3. Open the menu bar menu.
 
 Assert: **Last Transcriptions** is empty.

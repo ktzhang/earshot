@@ -3,7 +3,7 @@
 The runtime the wake word models run on, and the Objective-C bindings
 `Engine/WakeWord` calls it through.
 
-Overhear used to get both from
+Overhear, which Earshot started from, got both from
 [microsoft/onnxruntime-swift-package-manager](https://github.com/microsoft/onnxruntime-swift-package-manager),
 which was taken down in November 2026 — and with it went the pod archive that
 package downloaded from `download.onnxruntime.ai`, whose certificate no longer
@@ -14,7 +14,7 @@ that package was mirrored from in the first place:
 - **`objectivec/`** is `objectivec/` at tag `v1.24.2`
   (`058787ceead760166e3c50a0a4cba8a833a6f53f`), unmodified, without the training
   API, the tests and the docs. Its blobs are identical to the ones the Swift
-  package shipped at `b7fb7f7`, the revision Overhear pinned before it.
+  package shipped at `b7fb7f7`, the revision Overhear pinned.
 - **`onnxruntime.xcframework`** is not committed. `scripts/fetch-onnxruntime.sh`
   builds it from the `onnxruntime-osx-arm64-1.24.2.tgz` asset of the same
   release, checked against a pinned SHA-256 that matches the digest GitHub

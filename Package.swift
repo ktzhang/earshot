@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "Overhear",
+    name: "Earshot",
     platforms: [.macOS(.v14)],
     dependencies: [
         .package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", from: "0.58.0"),
@@ -18,13 +18,13 @@ let package = Package(
     ],
     targets: [
         .executableTarget(
-            name: "Overhear",
+            name: "Earshot",
             dependencies: [
                 .product(name: "WhisperKit", package: "argmax-oss-swift"),
                 .product(name: "onnxruntime", package: "onnxruntime"),
                 .product(name: "FluidAudio", package: "FluidAudio"),
             ],
-            path: "Sources/Overhear",
+            path: "Sources/Earshot",
             linkerSettings: [
                 // Where the packaged app keeps ONNX Runtime, the one dependency
                 // that is a framework rather than part of the binary.
@@ -40,9 +40,9 @@ let package = Package(
             capability: .buildTool()
         ),
         .testTarget(
-            name: "OverhearTests",
-            dependencies: ["Overhear"],
-            path: "Tests/OverhearTests"
+            name: "EarshotTests",
+            dependencies: ["Earshot"],
+            path: "Tests/EarshotTests"
         ),
     ]
 )

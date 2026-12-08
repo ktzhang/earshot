@@ -9,7 +9,7 @@ and in every other spec.
 
 ## Transcribes one utterance into the focused field
 
-1. Open Overhear and wait for it to finish loading.
+1. Open Earshot and wait for it to finish loading.
 2. Open TextEdit and place the cursor in an empty document.
 3. Click the menu bar icon and choose **Start Listening**.
 4. Say `HelloEn`.
@@ -112,13 +112,13 @@ Assert: the earlier transcription is still listed under **Last Transcriptions**.
 
 1. Record ⌃⌥D as the listening hotkey in **Settings… → General**, with
    **Always-on listening** chosen.
-2. Close Overhear's windows and focus TextEdit.
+2. Close Earshot's windows and focus TextEdit.
 3. Press ⌃⌥D.
 4. Say `HelloEn` and wait for the insertion.
 5. Press ⌃⌥D again.
 
 Assert: the first press starts dictation, and the menu bar icon and overlay
-show it, without Overhear taking focus.
+show it, without Earshot taking focus.
 Assert: the transcription lands in TextEdit.
 Assert: the second press stops dictation, as **Stop Listening** would.
 Assert: holding the combination down is one toggle, not a repeating one.
@@ -132,7 +132,7 @@ Assert: holding the combination down is one toggle, not a repeating one.
 Assert: nothing is typed into the document.
 Assert: TextEdit gives no sign of the keystroke, such as an alert beep.
 
-## The hotkey works while Overhear's own windows are open
+## The hotkey works while Earshot's own windows are open
 
 1. With ⌃⌥D recorded and **Always-on listening** chosen, open
    **Settings…** and leave it focused.
@@ -149,7 +149,7 @@ Assert: the settings window keeps focus and its controls are unaffected.
 3. Hold ⌃⌥D down, say `SentenceEn`, and release it as the sentence ends.
 
 Assert: dictation starts on the press, and the menu bar icon and overlay show
-it, without Overhear taking focus.
+it, without Earshot taking focus.
 Assert: the release ends the batch rather than discarding it — what was said
 up to the release is transcribed and inserted, which is where hold to talk
 parts company with **Stop Listening**.
@@ -331,7 +331,7 @@ has just chosen would not have started.
 
 ## The hotkey does nothing while the engine is not ready
 
-1. Launch Overhear with the models still downloading, or with the engine in
+1. Launch Earshot with the models still downloading, or with the engine in
    its error state.
 2. Press the hotkey, and hold it for a few seconds, in each mode.
 
@@ -348,7 +348,7 @@ Assert: the hotkey works as usual once the engine reaches idle.
 4. Say `SentenceEn` and wait for the insertion.
 
 Assert: each insertion lands in the application focused at the time.
-Assert: no text is inserted into Overhear's own windows.
+Assert: no text is inserted into Earshot's own windows.
 
 ## Preserves the clipboard
 

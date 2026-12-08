@@ -37,10 +37,10 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Overhear-${{ github.sha }}
+          name: Earshot-${{ github.sha }}
           path: |
-            dist/Overhear.zip
-            dist/Overhear.dmg
+            dist/Earshot.zip
+            dist/Earshot.dmg
           if-no-files-found: error
 
       - name: Publish release
@@ -49,6 +49,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            dist/Overhear.dmg dist/Overhear.zip \
+            dist/Earshot.dmg dist/Earshot.zip \
             --title "$GITHUB_REF_NAME" \
             --generate-notes

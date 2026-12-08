@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "Which resolved packages ship inside Overhear.app, and so need their license",
+    "Which resolved packages ship inside Earshot.app, and so need their license",
     "text carried with the binary. SwiftPM's dependency graph is package-level, not",
     "target-level, so it cannot tell a package we link against from one only a",
     "sibling target or a build plugin uses — that judgement lives here.",

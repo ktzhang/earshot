@@ -1,7 +1,7 @@
 # Setup
 
 Covers the path from an unopened app to a working engine, and every later
-return to it. One window titled "Overhear Setup" carries all of it: the
+return to it. One window titled "Earshot Setup" carries all of it: the
 transcription model, the Hot Word models, the microphone, and the right to
 paste into other apps.
 
@@ -14,12 +14,12 @@ menu bar icon.
 
 ## Opens on first launch
 
-1. Remove `~/Library/Application Support/Overhear/` and reset the app's
+1. Remove `~/Library/Application Support/Earshot/` and reset the app's
    microphone and accessibility grants in System Settings.
-2. Open Overhear.
+2. Open Earshot.
 
-Assert: a window titled "Overhear Setup" appears.
-Assert: it is headed **Let's get you set up**, followed by "To use Overhear,
+Assert: a window titled "Earshot Setup" appears.
+Assert: it is headed **Let's get you set up**, followed by "To use Earshot,
 you need to download a transcription model and grant some basic permissions."
 Assert: it holds exactly four cards, in this order: **Choose a model**,
 **Hot Word models**, **Microphone**, and **Inserting text in your apps**.
@@ -114,7 +114,7 @@ model still selected, so a smaller one can be picked instead.
 1. Start from a fresh first launch.
 2. Read the **Hot Word models** card and leave it alone.
 
-Assert: the card explains why they are not in the app already: "Overhear
+Assert: the card explains why they are not in the app already: "Earshot
 listens for a Hot Word to cancel dictation. Its models are downloaded
 separately from the app, for licensing reasons."
 Assert: the download starts on its own as the card appears — there is nothing
@@ -125,7 +125,7 @@ Assert: the heading's right shows how far it has got while it runs, the way the
 model card's does.
 Assert: the card collapses to a checkmark and **Downloaded** when the last file
 lands.
-Assert: `~/Library/Application Support/Overhear/models/` then holds
+Assert: `~/Library/Application Support/Earshot/models/` then holds
 `alexa.onnx`, `hey_jarvis.onnx`, `hey_mycroft.onnx`, `hey_rhasspy.onnx`,
 `melspectrogram.onnx` and `embedding_model.onnx`.
 Assert: no file name carries a version suffix.
@@ -159,10 +159,10 @@ download.
 3. Open the **Inserting text in your apps** card and click **Grant Permission
    for Inserting Text**, then allow the macOS dialog.
 
-Assert: the **Microphone** card explains "Overhear listens through your
+Assert: the **Microphone** card explains "Earshot listens through your
 microphone to hear what you dictate. Audio never leaves your Mac."
 Assert: the **Inserting text in your apps** card explains "Transcriptions are
-pasted into whatever app you're using. For this, Overhear needs the
+pasted into whatever app you're using. For this, Earshot needs the
 accessibility permission."
 Assert: each card collapses to a checkmark and **Granted** as it is allowed.
 Assert: neither grant disturbs a download in progress, of either kind.
@@ -186,14 +186,14 @@ and leaves nothing floating over what the user went back to.
 Assert: closing the window while setup is unfinished leaves nothing on top, and
 **Finish Setup…** opens it as an ordinary window again.
 
-Overhear stops being the active app for as long as the macOS dialog is up, and
+Earshot stops being the active app for as long as the macOS dialog is up, and
 when the dialog goes away macOS hands the front back to whichever app was there
 before — often the browser the user was reading, not the window that asked. The
 window has to claim it back itself, or the user is left looking at another app
 with setup waiting unseen behind it.
 
 Asking for it back is not enough. Since macOS 14 an app that is not the active
-one cannot take the front by asking, and Overhear is an accessory app asking
+one cannot take the front by asking, and Earshot is an accessory app asking
 from behind a system window, so the request is refused. What it can do is put
 the window above the other app's windows and keep it there, which is why it
 floats rather than merely raising itself.
@@ -236,8 +236,8 @@ Assert: the engine starts only once all four hold.
 
 ## Waits for the Hot Word models before it closes
 
-1. Start on a Mac that has never run Overhear, so
-   `~/Library/Application Support/Overhear/` is absent.
+1. Start on a Mac that has never run Earshot, so
+   `~/Library/Application Support/Earshot/` is absent.
 2. Grant both permissions and download the transcription model, all of it
    faster than the six Hot Word files arrive.
 
@@ -281,7 +281,7 @@ reopened window shows its progress.
 
 ## Skips setup when everything is in place
 
-1. Quit Overhear after a completed setup.
+1. Quit Earshot after a completed setup.
 2. Open it again.
 
 Assert: no setup window appears.
@@ -290,9 +290,9 @@ Assert: the menu bar menu offers **Start Listening**.
 
 ## Opens again when a permission is revoked
 
-1. Complete setup, then revoke Overhear's accessibility access in System
+1. Complete setup, then revoke Earshot's accessibility access in System
    Settings.
-2. Open Overhear, or open the menu bar menu if it is already running.
+2. Open Earshot, or open the menu bar menu if it is already running.
 
 Assert: the setup window opens, headed the same as on first launch.
 Assert: the model, Hot Word and microphone cards are collapsed with
@@ -304,11 +304,11 @@ dictation becomes available again.
 
 ## Opens again when no model is downloaded
 
-1. Quit Overhear after a completed setup.
+1. Quit Earshot after a completed setup.
 2. Delete every downloaded transcription model from
-   `~/Library/Application Support/Overhear/models/`, leaving the Hot Word
+   `~/Library/Application Support/Earshot/models/`, leaving the Hot Word
    models in place.
-3. Open Overhear.
+3. Open Earshot.
 
 Assert: the setup window opens with the Hot Word card and both permissions
 collapsed and ticked.
@@ -319,14 +319,14 @@ Assert: dictation becomes available once the download finishes, and not before.
 
 ## Opens again when the active model's files are gone
 
-1. Quit Overhear with Whisper Small active and Whisper Base also downloaded.
+1. Quit Earshot with Whisper Small active and Whisper Base also downloaded.
 2. Delete Whisper Small's files from
-   `~/Library/Application Support/Overhear/`.
-3. Open Overhear.
+   `~/Library/Application Support/Earshot/`.
+3. Open Earshot.
 
 Assert: the setup window opens with the model card expanded and Whisper Small
 selected.
-Assert: Overhear does not quietly fall back to Whisper Base, and does not
+Assert: Earshot does not quietly fall back to Whisper Base, and does not
 re-download Whisper Small without being asked.
 Assert: choosing Whisper Base in the card and clicking **Download** is allowed,
 and makes Whisper Base the active model without downloading it again — it is
@@ -335,10 +335,10 @@ Assert: models other than the active one are not checked for missing files.
 
 ## Opens again when a Hot Word model is deleted
 
-1. Quit Overhear after a completed setup.
+1. Quit Earshot after a completed setup.
 2. Delete `hey_jarvis.onnx` from
-   `~/Library/Application Support/Overhear/models/`.
-3. Open Overhear.
+   `~/Library/Application Support/Earshot/models/`.
+3. Open Earshot.
 
 Assert: the setup window opens with the **Hot Word models** card expanded and
 already downloading, and the other three collapsed and ticked.
@@ -351,11 +351,11 @@ business now, whether or not the user chose it.
 
 ## Does not open for a file that is present but unreadable
 
-1. Quit Overhear after a completed setup.
+1. Quit Earshot after a completed setup.
 2. Truncate `melspectrogram.onnx` in
-   `~/Library/Application Support/Overhear/models/` to a few bytes, so the file
+   `~/Library/Application Support/Earshot/models/` to a few bytes, so the file
    is there but will not load.
-3. Open Overhear.
+3. Open Earshot.
 
 Assert: the setup window does not open — setup looks for whether the file is
 there, not for whether it loads, and every file it looks for is on disk.
@@ -368,7 +368,7 @@ makes of an unreadable one is `Specs/StatusDisplay.md`.
 
 ## Starts listening on launch by default
 
-1. Open Overhear with setup already complete and **Start listening on launch**
+1. Open Earshot with setup already complete and **Start listening on launch**
    on.
 2. Wait for the engine to finish loading.
 

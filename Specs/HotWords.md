@@ -27,7 +27,7 @@ filename, with underscores and hyphens replaced by spaces and each word
 capitalised.
 Assert: the model also appears in the **Cancel word** picker.
 Assert: the file is copied to
-`~/Library/Application Support/Overhear/models/`.
+`~/Library/Application Support/Earshot/models/`.
 
 ## Installs a custom word from a URL
 
@@ -89,7 +89,7 @@ Assert: `Alexa` no longer cancels.
 Assert: the model disappears from the list.
 Assert: the model disappears from the **Cancel word** picker.
 Assert: the file is removed from
-`~/Library/Application Support/Overhear/models/`.
+`~/Library/Application Support/Earshot/models/`.
 
 ## Removing the selected cancel word falls back to Alexa
 
@@ -132,9 +132,9 @@ never fires and no error is shown. Dictation otherwise works normally.
 
 ## Restoring a deleted models directory
 
-1. Quit Overhear.
-2. Delete `~/Library/Application Support/Overhear/models/`.
-3. Open Overhear.
+1. Quit Earshot.
+2. Delete `~/Library/Application Support/Earshot/models/`.
+3. Open Earshot.
 
 Assert: the built-in models are re-downloaded in the background, without a
 setup window — nothing the user chose is missing, so `Specs/Setup.md` does not
