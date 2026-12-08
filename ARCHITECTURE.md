@@ -41,10 +41,12 @@ That boundary is also what makes the engine testable: `DictationEngineTests` dri
 |---|---|
 | [argmax-oss-swift](https://github.com/argmaxinc/argmax-oss-swift) (`WhisperKit`) | Whisper transcription on CoreML |
 | [FluidAudio](https://github.com/FluidInference/FluidAudio) | Parakeet transcription on CoreML |
-| [onnxruntime-swift-package-manager](https://github.com/microsoft/onnxruntime-swift-package-manager) | Running openWakeWord's `.onnx` models |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime), vendored in [`Vendor/onnxruntime`](Vendor/onnxruntime/README.md) | Running openWakeWord's `.onnx` models |
 | [SwiftLintPlugins](https://github.com/SimplyDanny/SwiftLintPlugins) | Linting |
 
-ONNX Runtime links statically, so the built `.app` is the binary, `Info.plist`, the icon, and the resource bundles SwiftPM produces for targets that carry resources — including Overhear's own, which holds the generated `Acknowledgements.txt`.
+ONNX Runtime used to come from `onnxruntime-swift-package-manager`, which was taken down in November 2026. Its Objective-C bindings are now vendored from the main ONNX Runtime repository, and the runtime itself is Microsoft's macOS release, which `scripts/fetch-onnxruntime.sh` downloads, checks against a pinned checksum and wraps as an xcframework before the first build.
+
+Everything else links statically, so the built `.app` is the binary, ONNX Runtime's framework in `Contents/Frameworks`, `Info.plist`, the icon, and the resource bundles SwiftPM produces for targets that carry resources — including Overhear's own, which holds the generated `Acknowledgements.txt`.
 
 Every package above except SwiftLintPlugins ships inside the app, so its license text has to ship too. `Resources/acknowledgements.json` records which resolved packages ship and which are build-time only; the `GenerateAcknowledgements` build plugin reconciles that file against the resolved graph on every build and fails with a diagnostic when the two disagree, so adding a dependency without classifying it breaks the build rather than quietly shipping an incomplete notice. See [Licensing](#licensing).
 
@@ -433,7 +435,8 @@ swift package plugin --allow-writing-to-package-directory swiftlint lint
 ## Building
 
 ```bash
-swift build            # builds the app
-.build/debug/Overhear  # run it
-./scripts/build.sh     # release .app bundle in dist/
+./scripts/fetch-onnxruntime.sh  # once, before the first build
+swift build                     # builds the app
+.build/debug/Overhear           # run it
+./scripts/build.sh              # release .app bundle in dist/
 ```

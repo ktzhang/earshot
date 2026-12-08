@@ -46,6 +46,10 @@ echo "=== Building Overhear ==="
 # Clean previous build
 rm -rf "$PROJECT_DIR/dist"
 
+# The runtime the wake word models run on, which SwiftPM cannot fetch itself.
+# See Vendor/onnxruntime/README.md.
+"$SCRIPT_DIR/fetch-onnxruntime.sh"
+
 # Build release binary
 echo "Compiling..."
 swift build -c release 2>&1
@@ -68,6 +72,13 @@ for bundle in .build/release/*.bundle; do
     cp -R "$bundle" "$APP_DIR/Contents/Resources/"
 done
 
+# ONNX Runtime is the one dependency that is a framework rather than part of
+# the binary, which looks for it here (the rpath in Package.swift). ditto keeps
+# the symlinks a versioned framework is made of.
+mkdir -p "$APP_DIR/Contents/Frameworks"
+ditto Vendor/onnxruntime/onnxruntime.xcframework/macos-arm64/onnxruntime.framework \
+    "$APP_DIR/Contents/Frameworks/onnxruntime.framework"
+
 # Signing is what makes the accessibility grant survive a rebuild. TCC
 # remembers the permission against the app's signing identity, and the ad-hoc
 # signature the linker leaves has none — only the hash of the binary, which
@@ -82,6 +93,11 @@ done
 if [ -n "$IDENTITY" ]; then
     echo "Signing..."
     echo "Identity: $IDENTITY"
+    # The framework first, with the same identity: the hardened runtime only
+    # loads libraries signed by the app's own team.
+    codesign --force --options runtime \
+        --sign "$IDENTITY" \
+        "$APP_DIR/Contents/Frameworks/onnxruntime.framework"
     codesign --force --options runtime \
         --entitlements "$ENTITLEMENTS" \
         --sign "$IDENTITY" \

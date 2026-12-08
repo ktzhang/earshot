@@ -18,7 +18,7 @@
       "name": "FluidAudio",
       "ships": true
     },
-    "onnxruntime-swift-package-manager": {
+    "onnxruntime": {
       "name": "ONNX Runtime",
       "ships": true
     },

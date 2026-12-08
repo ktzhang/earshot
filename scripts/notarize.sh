@@ -118,7 +118,12 @@ echo "=== Signing Overhear.app ==="
 echo "Identity: $IDENTITY"
 
 # --options runtime is what notarization requires; --timestamp is what keeps
-# already-shipped builds valid if the certificate is ever revoked.
+# already-shipped builds valid if the certificate is ever revoked. The ONNX
+# Runtime framework first: nested code is signed before the bundle around it,
+# and notarization rejects an app with anything inside it left ad hoc.
+codesign --force --options runtime --timestamp \
+    --sign "$IDENTITY" \
+    "$APP_DIR/Contents/Frameworks/onnxruntime.framework"
 codesign --force --options runtime --timestamp \
     --entitlements "$ENTITLEMENTS" \
     --sign "$IDENTITY" \

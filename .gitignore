@@ -10,3 +10,9 @@ xcuserdata/
 DerivedData/
 dist/
 .DS_Store
+
+# Built by scripts/fetch-onnxruntime.sh from Microsoft's release.
+Vendor/onnxruntime/onnxruntime.xcframework/
+Vendor/onnxruntime/LICENSE.runtime.txt
+Vendor/onnxruntime/NOTICE.runtime.txt
+Vendor/onnxruntime/.fetched-version

@@ -54,13 +54,19 @@ means clearing the quarantine flag yourself.
 
 ## Development Setup
 
-Clone the repo, then build and run — Swift Package Manager fetches everything,
-and the app downloads its models on first launch:
+Clone the repo, fetch ONNX Runtime once, then build and run — Swift Package
+Manager fetches everything else, and the app downloads its models on first
+launch:
 
 ```bash
+./scripts/fetch-onnxruntime.sh
 swift build
 .build/debug/Overhear
 ```
+
+ONNX Runtime is vendored, because the Swift package that used to provide it was
+taken down; see [Vendor/onnxruntime](Vendor/onnxruntime/README.md).
+`scripts/build.sh` runs the fetch itself.
 
 ### Testing
 
