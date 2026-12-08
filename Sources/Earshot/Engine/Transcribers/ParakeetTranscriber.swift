@@ -1,6 +1,5 @@
 import FluidAudio
 import Foundation
-import NaturalLanguage
 
 /// Speech to text, via FluidAudio's CoreML Parakeet.
 ///
@@ -12,7 +11,7 @@ import NaturalLanguage
 /// language to decode; Parakeet decides for itself and takes at most a hint,
 /// which filters candidate tokens by script rather than fixing the output
 /// language. So the selected languages cannot constrain it, and what keeps a
-/// transcription inside them is a check after the fact — see `transcribe`.
+/// transcription inside them is a check after the fact — see `TextLanguage`.
 actor ParakeetTranscriber: Transcribing {
     /// Which model to load. Fixed for the life of the transcriber — activating
     /// another one builds a new transcriber rather than swapping the weights
@@ -85,48 +84,13 @@ actor ParakeetTranscriber: Transcribing {
         let result = try await manager.transcribe(audio, decoderState: &state, language: hint)
 
         let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let spoken = Self.language(of: text)
-
-        // The hint could not stop the model leaving the selected languages, so
-        // a transcription that did is dropped rather than pasted. Dropping is
-        // what the user asked for by selecting languages at all; pasting Russian
-        // into a document from someone who selected English and Polish is the
-        // failure this exists to prevent.
-        if let spoken, !languages.isEmpty, !languages.contains(spoken) {
-            return Transcription(text: "", language: spoken)
-        }
-
-        return Transcription(text: text, language: spoken ?? hint?.rawValue)
-    }
-
-    /// What language a transcription reads as, or nil when the text is too
-    /// short to tell.
-    ///
-    /// Parakeet reports no language of its own — `ASRResult` carries text,
-    /// confidence and timings — so this reads the text rather than the model.
-    /// That is weaker than Whisper's detection, which sees the audio, and it is
-    /// unreliable on a couple of words, so a short or uncertain answer is no
-    /// answer: the transcription is kept rather than dropped on a guess.
-    private static func language(of text: String) -> String? {
-        guard text.count >= minimumCharactersToJudge else { return nil }
-
-        let recognizer = NLLanguageRecognizer()
-        recognizer.processString(text)
-        guard let (language, confidence) = recognizer.languageHypotheses(withMaximum: 1).first,
-              confidence >= minimumConfidence else {
-            return nil
-        }
-        // Regional and script variants come back as "zh-Hans" or "pt-BR"; the
-        // selection is in plain codes.
-        return language.rawValue.split(separator: "-").first.map(String.init)
+        // The hint could not stop the model leaving the selected languages, and
+        // `ASRResult` reports no language of its own, so the selection is held
+        // to after the fact, on the text.
+        return TextLanguage.checked(text, selected: languages, hint: hint?.rawValue)
     }
 
     /// What the engine hands over, and what FluidAudio's minimum is measured
     /// against.
     private static let sampleRate = 16000
-
-    /// Below this, language detection is a coin toss — "thanks" and "okay" are
-    /// several languages at once.
-    private static let minimumCharactersToJudge = 25
-    private static let minimumConfidence = 0.65
 }
