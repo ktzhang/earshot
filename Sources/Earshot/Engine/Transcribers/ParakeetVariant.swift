@@ -9,6 +9,9 @@ import Foundation
 enum ParakeetVariant: CaseIterable {
     case v2
     case v3
+    /// moondream's post-training of v3: the same architecture, tokenizer and
+    /// component contract, more accurate in every language v3 covers.
+    case ultra
 
     /// The encoder build to fetch, check for and load.
     ///
@@ -34,6 +37,7 @@ enum ParakeetVariant: CaseIterable {
         switch self {
         case .v2: return .v2
         case .v3: return .v3
+        case .ultra: return .ultra
         }
     }
 
@@ -41,6 +45,7 @@ enum ParakeetVariant: CaseIterable {
         switch self {
         case .v2: return .parakeetV2
         case .v3: return .parakeetV3
+        case .ultra: return .parakeetUltra
         }
     }
 

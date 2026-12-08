@@ -88,11 +88,25 @@ enum ModelCatalog {
         note: nil
     )
 
+    /// moondream's post-training of v3, converted by FluidInference: the same
+    /// languages, and a lower error rate in every one of them (FLEURS 11.7%
+    /// against 14.8% for v3, LibriSpeech test-other 3.8% against 4.1%) at the
+    /// same speed, for 160 MB more on disk.
+    static let parakeetUltra = TranscriptionModel(
+        id: "parakeet-ultra",
+        engine: .parakeet,
+        name: "Ultra",
+        variant: ParakeetVariant.ultra.variant,
+        downloadSize: 631 * 1_000_000,
+        languageCodes: parakeetV3.languageCodes,
+        note: "most accurate"
+    )
+
     private static let whisperModels: [TranscriptionModel] = [
         whisperTiny, whisperBase, whisperBaseEnglish, whisperSmall, whisperLargeTurbo,
     ]
 
-    private static let parakeetModels: [TranscriptionModel] = [parakeetV2, parakeetV3]
+    private static let parakeetModels: [TranscriptionModel] = [parakeetV2, parakeetV3, parakeetUltra]
 
     static let all: [TranscriptionModel] = whisperModels + parakeetModels
 

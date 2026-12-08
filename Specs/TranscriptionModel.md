@@ -64,8 +64,9 @@ language the active model cannot transcribe — is `Specs/Languages.md`.
 Assert: an **Available Models** section sits below the active model.
 Assert: its models are grouped under two headings, **Whisper** and **Parakeet**.
 Assert: the **Whisper** group lists Tiny, Base, Small and Large v3 Turbo.
-Assert: the **Parakeet** group lists Parakeet TDT 0.6B v2 and Parakeet TDT 0.6B
-v3, at about 450 MB and 470 MB.
+Assert: the **Parakeet** group lists Parakeet TDT 0.6B v2, Parakeet TDT 0.6B v3
+and Parakeet Ultra, at about 450 MB, 470 MB and 630 MB, and only Ultra is noted
+as the most accurate.
 Assert: each group heading says in a few words what the engine is, such as
 "multilingual" or "fastest".
 Assert: every model row shows its name, its download size and, where it

@@ -32,6 +32,13 @@ Parakeet TDT 0.6B v2 and v3
     Licensed CC BY 4.0. Credit to NVIDIA Corporation.
     https://creativecommons.org/licenses/by/4.0/
 
+Parakeet Ultra
+    Post-trained from nvidia/parakeet-tdt-0.6b-v3 and published by Moondream
+    as moondream/parakeet-ultra, used here in the Core ML conversion
+    published at FluidInference/parakeet-ultra-coreml.
+    Licensed CC BY 4.0. Credit to Moondream and NVIDIA Corporation.
+    https://creativecommons.org/licenses/by/4.0/
+
 Wake words, and the shared melspectrogram and embedding models
     From David Scripka's openWakeWord, release v0.5.1.
     The project's code is Apache-2.0; its pre-trained models — all of them,

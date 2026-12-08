@@ -14,6 +14,28 @@ final class ParakeetModelTests: EarshotTestCase {
     func testParakeetVariantsMatchTheLibrarysOwnFolderNames() {
         XCTAssertEqual(ModelCatalog.parakeetV2.variant, Repo.parakeetV2.folderName)
         XCTAssertEqual(ModelCatalog.parakeetV3.variant, Repo.parakeetV3.folderName)
+        XCTAssertEqual(ModelCatalog.parakeetUltra.variant, Repo.parakeetUltra.folderName)
+    }
+
+    /// Ultra is a post-training of v3, not a new model: the same languages,
+    /// and the version FluidAudio loads it as rather than v3's, whose encoder
+    /// it does not share.
+    func testUltraIsV3sLanguagesUnderItsOwnVersion() {
+        XCTAssertEqual(ModelCatalog.parakeetUltra.languageCodes, ModelCatalog.parakeetV3.languageCodes)
+        XCTAssertEqual(ParakeetVariant(model: ModelCatalog.parakeetUltra)?.version, .ultra)
+        XCTAssertEqual(ParakeetVariant(model: ModelCatalog.parakeetV3)?.version, .v3)
+    }
+
+    func testUltraDownloadsAndActivatesLikeAnyParakeetModel() async {
+        let service = makeModelService()
+        let model = ModelCatalog.parakeetUltra
+
+        service.startDownload(model)
+        await settle(service, model)
+
+        XCTAssertTrue(service.isDownloaded(model))
+        XCTAssertTrue(service.activate(model))
+        XCTAssertEqual(service.activeModel, model)
     }
 
     /// Every language claimed for v3 has to be one the picker can show and the

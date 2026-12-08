@@ -192,7 +192,7 @@ Settings is split into three panes.
 **Transcription**
 
 - **Active Model**: which model transcribes, with the languages it recognizes and whether it can translate. Selecting languages narrows what the engine is given — fewer languages improves accuracy, and at least one must be selected.
-- **Available Models**: everything Earshot can run, grouped by engine, each one downloadable and removable. Whisper offers Tiny, Base, Base English, Small and Large v3 Turbo. Parakeet offers TDT 0.6B v2 for English and v3 across twenty-four languages. One model is active at a time, and the active one can't be removed.
+- **Available Models**: everything Earshot can run, grouped by engine, each one downloadable and removable. Whisper offers Tiny, Base, Base English, Small and Large v3 Turbo. Parakeet offers TDT 0.6B v2 for English, and v3 and Ultra across twenty-four languages — Ultra is v3 post-trained by Moondream, more accurate in every one of them at the same speed. One model is active at a time, and the active one can't be removed.
 
 A model that doesn't support a language you've selected leaves it inert rather than
 forgetting it — going back to a model that does brings it back. Translation is
