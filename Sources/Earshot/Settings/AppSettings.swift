@@ -27,7 +27,7 @@ final class AppSettings: ObservableObject {
     private let submitPhraseKey = "submitPhrase"
 
     /// The phrase a fresh install listens for to press Return.
-    static let defaultSubmitPhrase = "enter"
+    static let defaultSubmitPhrase = "send"
 
     private let defaults: UserDefaults
 
@@ -181,9 +181,8 @@ final class AppSettings: ObservableObject {
     /// Whether saying `submitPhrase` at the end of an utterance, apart from it,
     /// presses Return after the paste — `Specs/SubmitCommand.md`.
     ///
-    /// On by default: the phrase has to stand apart from what was said to
-    /// count, which keeps it from going off mid-sentence. Applies live — read
-    /// on every transcription.
+    /// Off by default: it sends messages, and that is for the user to choose.
+    /// Applies live — read on every transcription.
     @Published var submitCommandEnabled: Bool {
         didSet {
             defaults.set(submitCommandEnabled, forKey: submitCommandEnabledKey)
@@ -249,7 +248,7 @@ final class AppSettings: ObservableObject {
         stripAnnotations = defaults.object(forKey: stripAnnotationsKey) as? Bool ?? true
         spaceInsertedText = defaults.object(forKey: spaceInsertedTextKey) as? Bool ?? true
         matchSentenceCase = defaults.object(forKey: matchSentenceCaseKey) as? Bool ?? true
-        submitCommandEnabled = defaults.object(forKey: submitCommandEnabledKey) as? Bool ?? true
+        submitCommandEnabled = defaults.bool(forKey: submitCommandEnabledKey)
         submitPhrase = defaults.string(forKey: submitPhraseKey) ?? Self.defaultSubmitPhrase
         translateUnsupported = defaults.bool(forKey: translateUnsupportedKey)
         muteOutputWhileTalking = defaults.bool(forKey: muteOutputWhileTalkingKey)

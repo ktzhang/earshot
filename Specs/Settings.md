@@ -79,8 +79,8 @@ inside the same group box.
 Assert: **Pause before inserting** is a slider from 0.3 to 2 seconds in tenths,
 with its value shown beside its name, at 1.5 on a fresh install; what it does
 is specified in `Specs/Dictation.md`.
-Assert: **Press Return when you say the command** is on, with the command
-**enter**, on a fresh install, and the field is disabled while the toggle is
+Assert: **Press Return when you say the command** is off, with the command
+**send**, on a fresh install, and the field is disabled while the toggle is
 off; what it does is specified in `Specs/SubmitCommand.md`.
 Assert: **Mute sound while you talk** is off on a fresh install; what it does
 is specified in `Specs/MuteWhileTalking.md`.
