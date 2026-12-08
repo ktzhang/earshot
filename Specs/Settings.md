@@ -1,14 +1,14 @@
 # Settings
 
-The settings window: its four panes, the controls in each, and how changes
+The settings window: its five panes, the controls in each, and how changes
 persist.
 
 ## Opens on the General pane
 
 1. Click the menu bar icon and choose **Settings…**.
 
-Assert: the window opens with a toolbar of four items: General, Dictation,
-Transcription and Hot Words.
+Assert: the window opens with a toolbar of five items: General, Dictation,
+Dictionary, Transcription and Hot Words.
 Assert: General is selected and its toolbar item is highlighted.
 Assert: the window title is "General".
 
@@ -16,9 +16,10 @@ Assert: the window title is "General".
 
 1. Open Settings.
 2. Click **Dictation**.
-3. Click **Transcription**.
-4. Click **Hot Words**.
-5. Click **General**.
+3. Click **Dictionary**.
+4. Click **Transcription**.
+5. Click **Hot Words**.
+6. Click **General**.
 
 Assert: each click changes the window title to the pane name.
 Assert: the window resizes to fit each pane, with Transcription tallest.
@@ -88,6 +89,18 @@ is specified in `Specs/MuteWhileTalking.md`.
 The pane is its own because General is full: it already sits at the height a
 pane may grow to. What Earshot does around an utterance — while the user talks
 and once they have finished — belongs here.
+
+## Dictionary pane contents
+
+1. Open **Settings… → Dictionary**.
+
+Assert: the pane lists the user's entries under **When I Say → Write**, each a
+phrase, an arrow, what to write, and a remove button; "No words yet." when
+there are none.
+Assert: **Add Word** adds an empty entry, and **Import from Wispr Flow** sits
+beside it when Wispr Flow is installed.
+Assert: the explanation inside the card says what a blank **Write** does and
+what a filled one does; what both do is specified in `Specs/Dictionary.md`.
 
 ## Toggles apply immediately
 

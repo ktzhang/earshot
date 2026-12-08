@@ -25,6 +25,7 @@ final class AppSettings: ObservableObject {
     private let pauseBeforeInsertingKey = "pauseBeforeInserting"
     private let submitCommandEnabledKey = "submitCommandEnabled"
     private let submitPhraseKey = "submitPhrase"
+    private let dictionaryEntriesKey = "dictionaryEntries"
 
     /// The phrase a fresh install listens for to press Return.
     static let defaultSubmitPhrase = "send"
@@ -197,6 +198,15 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    /// The user's words: spellings and replacements applied to every
+    /// transcription before it is pasted — `Specs/Dictionary.md`. Applies
+    /// live, read on every transcription.
+    @Published var dictionaryEntries: [DictionaryEntry] {
+        didSet {
+            defaults.set(try? JSONEncoder().encode(dictionaryEntries), forKey: dictionaryEntriesKey)
+        }
+    }
+
     var selectedLanguages: [RecognitionLanguage] {
         RecognitionLanguage.all.filter { selectedLanguageCodes.contains($0.code) }
     }
@@ -250,6 +260,8 @@ final class AppSettings: ObservableObject {
         matchSentenceCase = defaults.object(forKey: matchSentenceCaseKey) as? Bool ?? true
         submitCommandEnabled = defaults.bool(forKey: submitCommandEnabledKey)
         submitPhrase = defaults.string(forKey: submitPhraseKey) ?? Self.defaultSubmitPhrase
+        dictionaryEntries = defaults.data(forKey: dictionaryEntriesKey)
+            .flatMap { try? JSONDecoder().decode([DictionaryEntry].self, from: $0) } ?? []
         translateUnsupported = defaults.bool(forKey: translateUnsupportedKey)
         muteOutputWhileTalking = defaults.bool(forKey: muteOutputWhileTalkingKey)
         pauseBeforeInserting = BatchRules.validSilenceDuration(

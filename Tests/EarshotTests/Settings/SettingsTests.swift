@@ -22,6 +22,15 @@ final class SettingsTests: EarshotTestCase {
         XCTAssertEqual(settings.pauseBeforeInserting, BatchRules.defaultSilenceDuration, "the pause the engine has always waited for")
         XCTAssertFalse(settings.submitCommandEnabled, "sending messages by voice is the user's to turn on")
         XCTAssertEqual(settings.submitPhrase, "send")
+        XCTAssertTrue(settings.dictionaryEntries.isEmpty)
+    }
+
+    func testTheDictionaryRoundTrips() {
+        let defaults = makeDefaults()
+        let entries = [DictionaryEntry(phrase: "Kevin Zhang"), DictionaryEntry(phrase: "btw", replacement: "by the way")]
+        AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).dictionaryEntries = entries
+
+        XCTAssertEqual(AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).dictionaryEntries, entries)
     }
 
     func testTheSubmitCommandRoundTrips() {

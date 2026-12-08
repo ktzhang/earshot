@@ -176,7 +176,9 @@ final class EngineController {
             // document. Filtered here rather than in the engine so the setting
             // takes effect immediately instead of on the next engine restart.
             let filter = AnnotationFilter(stripsParentheses: settings.stripAnnotations)
-            let spoken = filter.filter(text)
+            // The user's dictionary next, before the command is looked for, so a
+            // replacement can end in it: "my email address, send".
+            let spoken = PersonalDictionary(entries: settings.dictionaryEntries).apply(to: filter.filter(text))
             // The spoken command comes off the end, what is left is pasted, and
             // Return follows it. Read per transcription, like the filter, so a
             // new phrase applies to the next utterance.

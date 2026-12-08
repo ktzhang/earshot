@@ -175,7 +175,7 @@ the app carries its own inference engine.
 
 ### Settings
 
-Settings is split into four panes.
+Settings is split into five panes.
 
 **General**
 
@@ -192,6 +192,11 @@ Settings is split into four panes.
 - **Pause before inserting**: how long you stay quiet before what you said is pasted, from 0.3 to 2 seconds (1.5 by default). Shorter pastes sooner; a breath mid-sentence can then split it in two.
 - **Press Return when you say the command** (off by default; command **send**): say the command at the end of what you dictate, after a short pause or as its own sentence ("…this PR. Send."), and the rest is pasted, then Return pressed to send it. Run into a sentence ("ready to send"), it's just a word. The command can be any word or phrase.
 - **Mute sound while you talk**: silence every other app from the moment you start talking until your words are pasted (off by default). It works on any output device and never touches your volume; macOS asks once for System Audio Recording permission when you turn it on. On speakers, loud sound the microphone hears can count as talking.
+
+**Dictionary**
+
+- **When I say → Write**: your own words, used on every model's text before it is pasted. Leave **Write** blank to fix how a name is spelled (kevin zhang → Kevin Zhang); fill it in to replace a phrase (btw → by the way) or expand a snippet (my email address → the address itself).
+- **Import from Wispr Flow**: copy in Wispr Flow's dictionary, spellings and snippets alike. Its database is only read, so it's safe while Wispr Flow runs; importing again adds only what's new.
 
 **Transcription**
 
