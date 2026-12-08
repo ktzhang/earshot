@@ -40,7 +40,7 @@ That boundary is also what makes the engine testable: `DictationEngineTests` dri
 | Package | Used for |
 |---|---|
 | [argmax-oss-swift](https://github.com/argmaxinc/argmax-oss-swift) (`WhisperKit`) | Whisper transcription on CoreML |
-| [FluidAudio](https://github.com/FluidInference/FluidAudio) | Parakeet transcription on CoreML |
+| [FluidAudio](https://github.com/FluidInference/FluidAudio) | Parakeet and Cohere transcription on CoreML |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime), vendored in [`Vendor/onnxruntime`](Vendor/onnxruntime/README.md) | Running openWakeWord's `.onnx` models |
 | [SwiftLintPlugins](https://github.com/SimplyDanny/SwiftLintPlugins) | Linting |
 
@@ -123,7 +123,10 @@ behaviour — a spec has one obvious place to land.
 | `Transcribing.swift` | The engine seam: `Transcription`, `Transcribing`, and the factory that picks an engine |
 | `WhisperTranscriber.swift` | WhisperKit: model loading, language detection, transcription |
 | `ParakeetTranscriber.swift` | FluidAudio: model loading, transcription, the language check |
-| `ParakeetVariant.swift` | The one place that knows FluidAudio's names for the models offered |
+| `ParakeetVariant.swift` | FluidAudio's names for the Parakeet models offered, their completeness check and download |
+| `CohereTranscriber.swift` | FluidAudio's `CoherePipeline`: model loading, clean transcription, the language check |
+| `CohereVariant.swift` | FluidAudio's names for the Cohere model, its folder, completeness check and download |
+| `TextLanguage.swift` | The after-the-fact language check Parakeet and Cohere share |
 | `DecodePolicy.swift` | Chooses the language and task Whisper decodes a batch with |
 | `LanguageDetector.swift` | Scores every language in one detection pass, so the user's can be ranked |
 | `AnnotationFilter.swift` | Strips a model's descriptions of non-speech from a transcription |
@@ -143,6 +146,8 @@ behaviour — a spec has one obvious place to land.
 | `TranscriptionModel.swift` | What a model is: its engine, variant, size and supported languages |
 | `ModelCatalog.swift` | Every model offered, and which one is the default |
 | `TranscriptionModelService.swift` | What is downloaded, downloading, activated and removed |
+| `CompiledModelBundle.swift` | Whether a compiled Core ML bundle holds everything it needs to load |
+| `HighWaterMark.swift` | A download fraction that only goes up |
 
 ### `OutputMute/`
 
@@ -258,13 +263,13 @@ The buffering mirrors `AudioFeatures._streaming_features` in openWakeWord frame 
 
 WhisperKit with CoreML, running on the Neural Engine. Which model is up to the user: `ModelCatalog` offers Whisper's tiny, base, base.en, small and large-v3 turbo, and `base` is the default — small, fast and multilingual, the balance dictation wants.
 
-**Two engines.** `Transcribing` is the whole contract: audio in, text and a language out. `TranscriberFactory` picks the implementation from `model.engine`, and `EngineController` rebuilds the transcriber whenever the active model changes. Whisper is told which language to decode and can be asked to translate; Parakeet decides for itself, takes at most a hint, and cannot translate at all — so the translate setting is hidden from the General pane while a Parakeet model is active, rather than left visible and inert.
+**Three engines.** `Transcribing` is the whole contract: audio in, text and a language out. `TranscriberFactory` picks the implementation from `model.engine`, and `EngineController` rebuilds the transcriber whenever the active model changes. Whisper is told which language to decode and can be asked to translate; Parakeet decides for itself, takes at most a hint, and cannot translate at all; Cohere is given the language when only one is selected but treats it as a hint too — told English, it writes Polish speech as Polish — and cannot translate either. So the translate setting is unticked and disabled while a Parakeet or Cohere model is active, rather than left visible and inert.
 
-That difference is why Parakeet checks its own output. The selected languages cannot constrain the decode, so `ParakeetTranscriber` reads the language of the text it produced — `NLLanguageRecognizer`, since `ASRResult` carries no language — and drops a transcription that landed outside the selection. Short or uncertain text is kept: a guess is not grounds for throwing away what someone said. The decoder state is fresh per batch, because batches are separated by a pause and can be discarded whole (a cancel word in the backlog, a stop mid-transcription), and carrying state forward would let cancelled speech condition the next utterance.
+That difference is why Parakeet and Cohere check their own output. The selected languages cannot constrain the decode, so `TextLanguage` reads the language of the text they produced — `NLLanguageRecognizer`, since neither engine's result carries a language — and drops a transcription that landed outside the selection. Short or uncertain text is kept: a guess is not grounds for throwing away what someone said. The decoder state is fresh per batch, because batches are separated by a pause and can be discarded whole (a cancel word in the backlog, a stop mid-transcription), and carrying state forward would let cancelled speech condition the next utterance. Cohere always decodes in its `clean` mode, which leaves out fillers such as "um"; there is no verbatim setting.
 
 **Loading is asked for, not assumed.** `WhisperTranscriber.configuration(for:)` sets `load: true` explicitly. WhisperKit's initialiser decides for itself with `config.load ?? (config.modelFolder != nil)`, so a configuration that stays quiet about loading and names no model folder means *do not load*: the initialiser returns having only located the weights, and every CoreML model is then loaded lazily by whichever call needs one first. That call is the user's first transcription — plus a tokenizer download on a first run — which is exactly the moment the engine's start-at-launch arrangement exists to avoid. `isLoaded` is the distinction made visible: weights in memory, not merely files found.
 
-**Managing the models.** `TranscriptionModelService` owns what is on disk. Each engine gets a directory beneath Application Support — `whisper/` and `parakeet/` — and lays its own tree out inside it, because both libraries default to somewhere unsuitable (`~/Documents/huggingface`, `~/.cache/fluidaudio`). What counts as downloaded is asked of the engine: a compiled `.mlmodelc` for Whisper, and for Parakeet `AsrModels.modelsExist`, because a Parakeet model is four bundles plus a separately-fetched vocabulary and "contains something compiled" would call it finished as soon as the first bundle landed. A download that cancels, fails, or finishes incomplete deletes its folder rather than leaving something that looks like a model and cannot load. Downloads run per model with progress, so several can run at once and dictation continues on the model already loaded throughout — the service never loads a model, it only writes files and the `activeTranscriptionModel` setting.
+**Managing the models.** `TranscriptionModelService` owns what is on disk. Each engine gets a directory beneath Application Support — `whisper/`, `parakeet/` and `cohere/` — and lays its own tree out inside it, because both libraries default to somewhere unsuitable (`~/Documents/huggingface`, `~/.cache/fluidaudio`). What counts as downloaded is asked of the engine: a compiled `.mlmodelc` for Whisper; for Parakeet `AsrModels.modelsExist`, because a Parakeet model is four bundles plus a separately-fetched vocabulary and "contains something compiled" would call it finished as soon as the first bundle landed; and for Cohere every required file, each bundle held to `CompiledModelBundle` — FluidAudio's own check is internal, and Core ML on the Neural Engine crashes rather than throws on a bundle missing its program or weights, which for the model that loads at launch would mean a crash at every start. A download that cancels, fails, or finishes incomplete deletes its folder rather than leaving something that looks like a model and cannot load. Downloads run per model with progress, so several can run at once and dictation continues on the model already loaded throughout — the service never loads a model, it only writes files and the `activeTranscriptionModel` setting.
 
 Activating is therefore just that setting changing. `AppDelegate` observes it and reloads the engine at once rather than on the restart debounce, since activating is one deliberate click rather than the three ticks a language change can be. Stopping the engine first is what discards the audio dictated so far: the event listener goes with it, so a batch that was mid-transcription cannot arrive and be pasted against the model that has just been swapped out. Dictation resumes afterwards if it was running.
 

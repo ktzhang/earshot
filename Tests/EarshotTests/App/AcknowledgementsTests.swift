@@ -40,6 +40,7 @@ final class AcknowledgementsTests: XCTestCase {
     func testCreditsTheModels() throws {
         let text = try XCTUnwrap(Acknowledgements.text())
         XCTAssertTrue(text.contains("NVIDIA"), "Parakeet's CC BY 4.0 credit is missing")
+        XCTAssertTrue(text.contains("CohereLabs/cohere-transcribe-2.0-nano"), "Cohere's Apache 2.0 credit is missing")
         XCTAssertTrue(text.contains("CC BY-NC-SA 4.0"), "openWakeWord's terms are missing")
     }
 

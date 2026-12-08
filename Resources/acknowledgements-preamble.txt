@@ -39,6 +39,13 @@ Parakeet Ultra
     Licensed CC BY 4.0. Credit to Moondream and NVIDIA Corporation.
     https://creativecommons.org/licenses/by/4.0/
 
+Cohere Transcribe 2 Nano
+    Trained and published by Cohere as CohereLabs/cohere-transcribe-2.0-nano,
+    used here in the Core ML conversion published at
+    FluidInference/cohere-transcribe-2.0-nano-coreml.
+    Licensed Apache 2.0. Credit to Cohere and Cohere Labs.
+    https://www.apache.org/licenses/LICENSE-2.0
+
 Wake words, and the shared melspectrogram and embedding models
     From David Scripka's openWakeWord, release v0.5.1.
     The project's code is Apache-2.0; its pre-trained models — all of them,

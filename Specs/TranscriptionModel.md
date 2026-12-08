@@ -5,8 +5,8 @@ active model at the top, offers its language selection beneath it, and lists
 every model Earshot can run below that, grouped by the engine that runs it.
 Each model can be downloaded, activated and removed.
 
-> Terminology: "engine" here means a transcription backend — Whisper or
-> Parakeet — and is the name of a group in the model list. The dictation
+> Terminology: "engine" here means a transcription backend — Whisper,
+> Parakeet or Cohere — and is the name of a group in the model list. The dictation
 > engine that the rest of the specs restart and reload is a different thing;
 > this file says "the model reloads" for that.
 
@@ -62,11 +62,14 @@ language the active model cannot transcribe — is `Specs/Languages.md`.
 1. Open **Settings… → Transcription**.
 
 Assert: an **Available Models** section sits below the active model.
-Assert: its models are grouped under two headings, **Whisper** and **Parakeet**.
+Assert: its models are grouped under three headings, **Whisper**, **Parakeet**
+and **Cohere**, in that order.
 Assert: the **Whisper** group lists Tiny, Base, Small and Large v3 Turbo.
 Assert: the **Parakeet** group lists Parakeet TDT 0.6B v2, Parakeet TDT 0.6B v3
 and Parakeet Ultra, at about 450 MB, 470 MB and 630 MB, and only Ultra is noted
 as the most accurate.
+Assert: the **Cohere** group lists Cohere Transcribe 2 Nano, at about 530 MB,
+noted as dropping filler words.
 Assert: each group heading says in a few words what the engine is, such as
 "multilingual" or "fastest".
 Assert: every model row shows its name, its download size and, where it
@@ -212,6 +215,7 @@ than hidden.
 Assert: the General pane offers no translation setting — it belongs to the
 model that decides whether it can happen.
 Assert: activating the Whisper model again shows it ticked.
+Assert: the same holds while a Cohere model is active.
 
 ## Speech outside the selected languages under Parakeet
 
@@ -229,6 +233,31 @@ that steers it — so a transcription that comes back in a language the user did
 not select is discarded rather than pasted. A few words are kept regardless:
 too short a sample cannot be judged, and dropping what someone said on a guess
 is worse than the occasional stray line.
+
+## Speech outside the selected languages under Cohere
+
+1. Select English only and activate Cohere Transcribe 2 Nano.
+2. Start dictation with TextEdit focused.
+3. Say `SentencePl`.
+
+Assert: nothing is inserted.
+Assert: dictation carries on, ready for the next utterance.
+
+Cohere is given the selected language when there is only one, but takes it as
+a hint: told English, it still writes Polish speech as Polish. So it gets
+Parakeet's check — text that reads as an unselected language is dropped, and a
+few words too short to judge are kept.
+
+## Cohere leaves out filler words
+
+1. Activate Cohere Transcribe 2 Nano.
+2. Start dictation with TextEdit focused.
+3. Say `FillersEn`.
+
+Assert: the inserted text has no "um" or "uh".
+Assert: every other word is inserted, the restarted "we should" included.
+Assert: no setting brings the fillers back — Cohere's transcripts are always
+the clean kind.
 
 ## Activating an English-only model narrows the languages
 
