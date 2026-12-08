@@ -20,6 +20,8 @@
 	<true/>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Earshot silences other apps while you talk, when Mute sound while you talk is on. Their audio is discarded as it arrives: never played, recorded or kept.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Based on Overhear, copyright © 2026 Rafal Cymerys. MIT License.</string>
 	<key>NSMicrophoneUsageDescription</key>

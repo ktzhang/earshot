@@ -9,6 +9,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var engine: EngineController!
     private var overlay: OverlayController!
+    /// Silences other apps while the user talks, when they have asked for it.
+    private var outputMuter: OutputMuter!
     private let wakeWords = WakeWordSetup()
     private let permissions = PermissionsService()
     private var setup: SetupCoordinator!
@@ -60,6 +62,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.menu = menu
 
         engine = EngineController(appState: appState, injector: injector)
+        // Before anything can start listening, so the first utterance already
+        // finds it watching.
+        outputMuter = OutputMuter(appState: appState)
         overlay = OverlayController(appState: appState, onStop: { [weak self] in
             self?.listening.stopDictating()
         }, onOpenSettings: { [weak self] in
@@ -168,6 +173,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        outputMuter.unmute()
         engine.stop()
     }
 

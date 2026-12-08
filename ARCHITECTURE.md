@@ -143,6 +143,13 @@ behaviour — a spec has one obvious place to land.
 | `ModelCatalog.swift` | Every model offered, and which one is the default |
 | `TranscriptionModelService.swift` | What is downloaded, downloading, activated and removed |
 
+### `OutputMute/`
+
+| File | Role |
+|---|---|
+| `OtherAppsSound.swift` | Silencing every other app through a Core Audio process tap, and letting them back |
+| `OutputMuter.swift` | When to: from speech starting until the paste, while **Mute sound while you talk** is on |
+
 ### `Hotkey/`
 
 | File | Role |
@@ -319,6 +326,7 @@ All settings live in `AppSettings.shared`, backed by `UserDefaults` and publishe
 | Active model | `activeTranscriptionModel` | `whisper-base` | Which model transcribes; stored by catalogue id |
 | Listening hotkey | `listeningHotkey` | none | The combination that starts and stops listening from any app |
 | Listening mode | `listeningMode` | always-on | Whether that combination toggles listening or is held for the length of an utterance |
+| Mute sound while you talk | `muteOutputWhileTalking` | off | Whether other apps are silenced from when speech starts until the text is pasted |
 
 The engine takes its language set, cancel word and model when it starts, so changing any of them restarts it — and the model change reloads the weights with it. The annotation and translation settings do not: both are read per batch, so they apply live. `AppDelegate` observes both and calls `scheduleRestart()`, which debounces for 1 second — so toggling several languages in a row produces a single restart rather than one per toggle. Whisper stays loaded across a restart: neither setting affects the model, and reloading it would turn a settings toggle into a multi-second stall. The overlay, launch and listening mode settings apply live and never restart the engine — the mode decides who starts and ends a session, not what a session does.
 
@@ -352,6 +360,14 @@ The pane groups the three settings this depends on under a **Listening Mode** he
 
 In hold to talk the menu offers no toggle at all — an item that started dictation from the mouse would leave nothing to release — so `MenuBarAction` grows two cases for that line: `holdToTalk`, which names the combination and cannot be clicked, and `setHotkey`, which is what the line says when nothing is recorded and is the one line in this mode that leads somewhere.
 
+## Muting While Talking
+
+`OutputMuter` watches `AppState.status`, as the overlay does. `.listening` — speech has started — silences every other app; `.transcribing` is still the same utterance; anything after it lets the sound back: the paste returning to `.ready`, a cancel, a stop, a failure. `Specs/MuteWhileTalking.md` is the rule.
+
+The silencing is a Core Audio process tap, not the output device's mute or volume. A global tap that excludes Earshot's own process, with `CATapMuted` behaviour, takes every other app's audio and sends none of it to the hardware. The device's settings are never touched, so there is nothing of the user's to put back, and the tap belongs to Earshot's process: a quit or a crash removes it, and the sound returns without any record having to survive. Devices that have no mute or volume control of their own — a USB DAC with a fixed output — are silenced the same way.
+
+The tap sits in a private aggregate device clocked by the default output, whose IO proc reads it and discards what it reads, writing silence to its own output. Reading is what macOS asks System Audio Recording permission for, so the muter uses the tap once as the setting is turned on: the dialog appears where the user has just made the choice, rather than under their next sentence. Process taps arrived in macOS 14.2; before that the setting is inert.
+
 ## Hot Words
 
 The cancel word is an openWakeWord model. Four are offered built in: Alexa, Hey Jarvis, Hey Mycroft, Hey Rhasspy.
@@ -366,6 +382,8 @@ Built-in words are stored in settings by name (`alexa`) so the stored value stay
 
 - **Microphone**: the engine captures audio to hear the cancel word and the dictation itself.
 - **Accessibility**: needed for CGEvent-based Cmd+V paste simulation (System Settings > Privacy > Accessibility). Called "inserting text in your apps" in the UI, because that is what it buys the user.
+
+- **System Audio Recording**: only with **Mute sound while you talk** on. A process tap is how other apps are silenced, and macOS counts reading one as recording their audio, though Earshot discards it as it arrives. Asked for when the setting is turned on, not during dictation.
 
 Both are asked for in the setup window, alongside the transcription model — see **Setup** below.
 

@@ -41,15 +41,17 @@ Assert: the search field at the top of the pull-down stays reachable.
 1. Open **Settings… → General**.
 
 Assert: the pane offers **Show overlay window while listening**, a
-**Listening Mode** group, and **Strip transcription annotations**, **Ensure
-spaces around inserted text** and **Match the case of the current sentence**
-under a **Transcription** heading, in that order.
+**Listening Mode** group, a **While You Talk** group holding **Mute sound while
+you talk**, and **Strip transcription annotations**, **Ensure spaces around
+inserted text** and **Match the case of the current sentence** under a
+**Transcription** heading, in that order.
 Assert: **Show overlay window while listening** sits on its own above the
 **Listening Mode** heading.
 Assert: the **Listening Mode** group holds three things, in this order: the
 choice between **Always-on listening** and **Hold to talk**, the **Listening
 hotkey** row, and **Start listening on launch**.
-Assert: on a fresh install all five toggles are on.
+Assert: on a fresh install those five toggles are on, and **Mute sound while
+you talk** is off — what it does is specified in `Specs/MuteWhileTalking.md`.
 Assert: the hotkey row shows the combination as symbols, or **Record
 Shortcut** when none is set.
 Assert: **Always-on listening** is what a fresh install has.

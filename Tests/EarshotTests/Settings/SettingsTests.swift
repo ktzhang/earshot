@@ -18,6 +18,15 @@ final class SettingsTests: EarshotTestCase {
         XCTAssertEqual(settings.cancelWord, HotWord.defaultWord)
         XCTAssertNil(settings.listeningHotkey, "a default combination might already belong to the app the user is typing in")
         XCTAssertEqual(settings.listeningMode, .alwaysOn, "a fresh install listens in the background")
+        XCTAssertFalse(settings.muteOutputWhileTalking, "silencing other apps reaches beyond Earshot, so it is the user's choice")
+    }
+
+    func testMuteWhileTalkingRoundTripsWhenTurnedOn() {
+        let defaults = makeDefaults()
+        AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).muteOutputWhileTalking = true
+
+        let reloaded = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        XCTAssertTrue(reloaded.muteOutputWhileTalking)
     }
 
     func testTranslateUnsupportedRoundTripsWhenTurnedOn() {

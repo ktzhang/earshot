@@ -21,6 +21,7 @@ final class AppSettings: ObservableObject {
     private let translateUnsupportedKey = "translateUnsupportedLanguages"
     private let spaceInsertedTextKey = "addSpacesAroundInsertedText"
     private let matchSentenceCaseKey = "matchSentenceCase"
+    private let muteOutputWhileTalkingKey = "muteOutputWhileTalking"
 
     private let defaults: UserDefaults
 
@@ -143,6 +144,18 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    /// Whether the Mac's sound is muted from when the user starts talking until
+    /// what they said is pasted.
+    ///
+    /// Off by default: it reaches beyond Earshot, to whatever else is playing.
+    /// Applies live — `OutputMuter` reads it as each utterance starts, and
+    /// turning it off mid-utterance gives the sound back at once.
+    @Published var muteOutputWhileTalking: Bool {
+        didSet {
+            defaults.set(muteOutputWhileTalking, forKey: muteOutputWhileTalkingKey)
+        }
+    }
+
     var selectedLanguages: [RecognitionLanguage] {
         RecognitionLanguage.all.filter { selectedLanguageCodes.contains($0.code) }
     }
@@ -212,6 +225,7 @@ final class AppSettings: ObservableObject {
             matchSentenceCase = true
         }
         translateUnsupported = defaults.bool(forKey: translateUnsupportedKey)
+        muteOutputWhileTalking = defaults.bool(forKey: muteOutputWhileTalkingKey)
         listeningHotkey = defaults.dictionary(forKey: listeningHotkeyKey)
             .flatMap(ListeningHotkey.init(stored:))
         listeningMode = defaults.string(forKey: listeningModeKey)
