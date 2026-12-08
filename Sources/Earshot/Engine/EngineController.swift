@@ -31,6 +31,10 @@ final class EngineController {
     private let settings: AppSettings
 
     private var engine: DictationEngine?
+
+    /// The last paste, for "scratch that" to take back out. Forgotten once it
+    /// is taken back, once something else is pasted, and once Return sends it.
+    private var lastInsertion: Insertion?
     private var listener: Task<Void, Never>?
     private var translationObservation: AnyCancellable?
     private var pauseObservation: AnyCancellable?
@@ -166,36 +170,10 @@ final class EngineController {
             appState.status = .transcribing
 
         case .transcription(let text):
-            // Whisper describes non-speech rather than transcribing it, and in a
-            // dictation app that description would be pasted into the user's
-            // document. Filtered here rather than in the engine so the setting
-            // takes effect immediately instead of on the next engine restart.
-            let filter = AnnotationFilter(stripsParentheses: settings.stripAnnotations)
-            // The user's dictionary next, before the command is looked for, so a
-            // replacement can end in it: "my email address, send".
-            // Spoken punctuation before it, so a snippet that happens to hold the
-            // word "period" is never altered; and before the command, so
-            // "…this PR period send" leaves a full stop for it to follow.
-            let filtered = filter.filter(text)
-            let punctuated = settings.spokenPunctuationEnabled ? SpokenPunctuation.apply(to: filtered) : filtered
-            let spoken = PersonalDictionary(entries: settings.dictionaryEntries).apply(to: punctuated)
-            // The spoken command comes off the end, what is left is pasted, and
-            // Return follows it. Read per transcription, like the filter, so a
-            // new phrase applies to the next utterance.
-            let command = settings.submitCommandEnabled
-                ? SubmitCommand(phrase: settings.submitPhrase).apply(to: spoken)
-                : SubmitCommand.Result(text: spoken, pressesReturn: false)
-            if !command.text.isEmpty {
-                appState.addTranscription(command.text)
-                injector.inject(text: command.text)
-            }
-            if command.pressesReturn {
-                injector.pressReturn(afterPaste: !command.text.isEmpty)
-            }
+            deliver(text)
 
         case .cancelled:
-            appState.status = .ready
-            appState.triggerCancelled()
+            showCancelled()
 
         case .failed(let message):
             appState.status = .error
@@ -210,5 +188,58 @@ final class EngineController {
         case .languageDetected, .warning:
             break
         }
+    }
+
+    /// What happens to one transcription on its way to the focused field.
+    private func deliver(_ text: String) {
+        // Whisper describes non-speech rather than transcribing it, and in a
+        // dictation app that description would be pasted into the user's
+        // document. Filtered here rather than in the engine so the setting
+        // takes effect immediately instead of on the next engine restart.
+        let filter = AnnotationFilter(stripsParentheses: settings.stripAnnotations)
+        let filtered = filter.filter(text)
+
+        // Spoken punctuation before the dictionary, so a snippet that happens to
+        // hold the word "period" is never altered; and before the commands, so
+        // "…this PR period send" leaves a full stop for the command to follow,
+        // and the commas that set "scratch that" apart are there to read.
+        let punctuated = settings.spokenPunctuationEnabled ? SpokenPunctuation.apply(to: filtered) : filtered
+
+        // The user's dictionary next, before the commands are looked for, so a
+        // replacement can end in one: "my email address, send".
+        let spoken = PersonalDictionary(entries: settings.dictionaryEntries).apply(to: punctuated)
+
+        // "Scratch that" next: it decides what is left of the utterance, and
+        // the Return command reads what is left. `Specs/Cancelling.md`.
+        let backtrack = Backtrack.apply(to: spoken)
+        if backtrack.removesPreviousPaste, let insertion = lastInsertion {
+            _ = injector.remove(insertion)
+        }
+        if backtrack.tookBack { lastInsertion = nil }
+
+        // The spoken command comes off the end, what is left is pasted, and
+        // Return follows it. Read per transcription, like the filter, so a new
+        // phrase applies to the next utterance.
+        let command = settings.submitCommandEnabled
+            ? SubmitCommand(phrase: settings.submitPhrase).apply(to: backtrack.text)
+            : SubmitCommand.Result(text: backtrack.text, pressesReturn: false)
+        if !command.text.isEmpty {
+            appState.addTranscription(command.text)
+            lastInsertion = injector.inject(text: command.text)
+        }
+        if command.pressesReturn {
+            injector.pressReturn(afterPaste: !command.text.isEmpty)
+            // Sent: there is nothing left in the field to take back.
+            lastInsertion = nil
+        }
+        if backtrack.tookBack, command.text.isEmpty, !command.pressesReturn {
+            showCancelled()
+        }
+    }
+
+    /// The red flash in the menu bar and the overlay, with dictation carrying on.
+    private func showCancelled() {
+        appState.status = .ready
+        appState.triggerCancelled()
     }
 }

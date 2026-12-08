@@ -1,16 +1,28 @@
 import AppKit
 import Carbon.HIToolbox
 
+/// What one insertion put into which application: enough to find it again
+/// and take it back out. `Specs/Cancelling.md`.
+struct Insertion: Equatable {
+    /// The text as it went in, after casing and spacing.
+    var text: String
+    var processIdentifier: pid_t?
+}
+
 protocol TextInjecting {
     /// On the main actor: it reads a setting, reads the focused field, and
     /// drives the pasteboard, all of which belong there. Both call sites are
     /// already there too.
-    @MainActor func inject(text: String)
+    @MainActor @discardableResult func inject(text: String) -> Insertion
 
     /// Press Return in whatever is focused — a moment later when it follows a
     /// paste, so the application has taken the text before being asked to send
     /// it. What the spoken command does: `Specs/SubmitCommand.md`.
     @MainActor func pressReturn(afterPaste: Bool)
+
+    /// Take `insertion` back out, if it is still what sits before the caret in
+    /// the application it went into. Whether it did.
+    @MainActor func remove(_ insertion: Insertion) -> Bool
 }
 
 /// Pastes text by putting it on the general pasteboard, simulating Cmd+V, then
@@ -23,6 +35,7 @@ struct PasteboardTextInjector: TextInjecting {
     var pasteboard: NSPasteboard = .general
     var performPaste: () -> Void = PasteboardTextInjector.simulatePaste
     var performReturn: () -> Void = PasteboardTextInjector.simulateReturn
+    var performBackspaces: (Int) -> Void = PasteboardTextInjector.simulateBackspaces
     var restoreDelay: TimeInterval = 0.3
 
     /// How long Return waits behind a paste. The paste lands asynchronously, and
@@ -42,7 +55,14 @@ struct PasteboardTextInjector: TextInjecting {
     var matchesSentenceCase: @MainActor () -> Bool = { AppSettings.shared.matchSentenceCase }
     var caretContext: @MainActor () -> CaretContext = { FocusedField.caretContext() }
 
-    func inject(text: String) {
+    /// Which application is frontmost, and the text before the caret reaching
+    /// back the given number of UTF-16 units: what a removal checks the
+    /// insertion against.
+    var frontmostProcess: @MainActor () -> pid_t? = { NSWorkspace.shared.frontmostApplication?.processIdentifier }
+    var textBeforeCaret: @MainActor (Int) -> String = { FocusedField.caretContext(lookingBack: $0).before }
+
+    @discardableResult
+    func inject(text: String) -> Insertion {
         let spacing = spacesInsertedText()
         let casing = matchesSentenceCase()
         // One read for both rules. Asking the focused application twice would
@@ -71,6 +91,21 @@ struct PasteboardTextInjector: TextInjecting {
                 pasteboard.setString(previous, forType: .string)
             }
         }
+        return Insertion(text: text, processIdentifier: frontmostProcess())
+    }
+
+    /// Backspaces, as many as the insertion has characters, once the text
+    /// before the caret shows it is still there and still the last thing in
+    /// the field. Anything typed, moved or sent since makes it text that is
+    /// no longer Earshot's to delete, so the check failing deletes nothing.
+    func remove(_ insertion: Insertion) -> Bool {
+        guard !insertion.text.isEmpty,
+              insertion.processIdentifier == frontmostProcess(),
+              textBeforeCaret(insertion.text.utf16.count + 1).hasSuffix(insertion.text) else {
+            return false
+        }
+        performBackspaces(insertion.text.count)
+        return true
     }
 
     func pressReturn(afterPaste: Bool) {
@@ -89,6 +124,17 @@ struct PasteboardTextInjector: TextInjecting {
             let key = CGEvent(keyboardEventSource: source, virtualKey: UInt16(kVK_Return), keyDown: isDown)
             key?.flags = []
             key?.post(tap: .cghidEventTap)
+        }
+    }
+
+    static func simulateBackspaces(_ count: Int) {
+        let source = CGEventSource(stateID: .hidSystemState)
+        for _ in 0..<count {
+            for isDown in [true, false] {
+                let key = CGEvent(keyboardEventSource: source, virtualKey: UInt16(kVK_Delete), keyDown: isDown)
+                key?.flags = []
+                key?.post(tap: .cghidEventTap)
+            }
         }
     }
 

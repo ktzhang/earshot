@@ -32,10 +32,13 @@ enum FocusedField {
     /// characters is far more than it has ever taken, and still a fraction of
     /// copying the document out of the application every time someone finishes
     /// a sentence.
-    private static let lookBehind = 64
+    nonisolated private static let lookBehind = 64
 
-    static func caretContext() -> CaretContext {
-        if let context = read() { return context }
+    /// - Parameter lookingBack: how much of the text before the caret to read,
+    ///   in UTF-16 units. Enough for the casing and spacing rules by default;
+    ///   more to recognise a whole insertion before taking it back out.
+    static func caretContext(lookingBack: Int = lookBehind) -> CaretContext {
+        if let context = read(lookingBack: lookingBack) { return context }
 
         // Nothing answered at all. A Chromium window is the usual reason: Chrome
         // and every Electron app build their accessibility tree only once a
@@ -43,14 +46,14 @@ enum FocusedField {
         // fields looks like one opaque group from out here. Asking is the whole
         // fix, and it is asked once per application — see `turnOnAccessibility`.
         guard turnOnAccessibility() else { return .unknown }
-        return read() ?? .unknown
+        return read(lookingBack: lookingBack) ?? .unknown
     }
 
     /// `nil` when the field would not say where the caret is, as opposed to
     /// `CaretContext.unknown`, which is an answer: a caret with nothing around
     /// it. Only the first is worth turning an application's accessibility on
     /// for.
-    private static func read() -> CaretContext? {
+    private static func read(lookingBack: Int) -> CaretContext? {
         guard let element = focusedElement() else { return nil }
         guard !isSecure(element) else { return .unknown }
         guard let range = selectedRange(of: element) else { return nil }
@@ -64,11 +67,11 @@ enum FocusedField {
         // which is the difference between reading a line and reading a novel
         // every time someone finishes a sentence.
         if start > 0 {
-            let location = max(0, start - lookBehind)
+            let location = max(0, start - lookingBack)
             guard let before = string(of: element, in: CFRange(location: location, length: start - location)) else {
                 // The field has text before the caret and would not hand it
                 // over by range, so it does not support this.
-                return contextFromWholeValue(of: element, start: start, end: end)
+                return contextFromWholeValue(of: element, start: start, end: end, lookingBack: lookingBack)
             }
             return CaretContext(before: before, after: character(of: element, at: end))
         }
@@ -79,7 +82,7 @@ enum FocusedField {
         if let after = character(of: element, at: end) {
             return CaretContext(before: "", after: after)
         }
-        return contextFromWholeValue(of: element, start: start, end: end)
+        return contextFromWholeValue(of: element, start: start, end: end, lookingBack: lookingBack)
     }
 
     private static func focusedElement() -> AXUIElement? {
@@ -139,7 +142,8 @@ enum FocusedField {
 
     /// The fallback for fields that hold their text but will not serve a range
     /// of it. Ranges arrive in UTF-16 units, which is what the API counts in.
-    private static func contextFromWholeValue(of element: AXUIElement, start: Int, end: Int) -> CaretContext? {
+    private static func contextFromWholeValue(of element: AXUIElement, start: Int, end: Int,
+                                              lookingBack: Int) -> CaretContext? {
         guard let value = copy(kAXValueAttribute, from: element),
               let text = value as? String else { return nil }
 
@@ -148,7 +152,7 @@ enum FocusedField {
 
         let startIndex = String.Index(utf16Offset: start, in: text)
         let endIndex = String.Index(utf16Offset: end, in: text)
-        let behind = String.Index(utf16Offset: max(0, start - lookBehind), in: text)
+        let behind = String.Index(utf16Offset: max(0, start - lookingBack), in: text)
 
         return CaretContext(
             before: String(text[behind..<startIndex]),

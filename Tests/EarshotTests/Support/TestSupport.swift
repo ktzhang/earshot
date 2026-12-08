@@ -7,13 +7,24 @@ final class SpyInjector: TextInjecting, @unchecked Sendable {
     private(set) var injected: [String] = []
     /// Each Return pressed, and whether it followed a paste.
     private(set) var returns: [Bool] = []
+    /// Each insertion asked to be taken back out.
+    private(set) var removed: [Insertion] = []
+    /// What `remove(_:)` answers: whether the insertion was still there.
+    var removes = true
 
-    func inject(text: String) {
+    @discardableResult
+    func inject(text: String) -> Insertion {
         injected.append(text)
+        return Insertion(text: text, processIdentifier: nil)
     }
 
     func pressReturn(afterPaste: Bool) {
         returns.append(afterPaste)
+    }
+
+    func remove(_ insertion: Insertion) -> Bool {
+        removed.append(insertion)
+        return removes
     }
 }
 
