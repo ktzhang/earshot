@@ -236,10 +236,10 @@ final class SettingsTests: EarshotTestCase {
 
     // MARK: - The active model and the languages it constrains
 
-    func testDefaultActiveModelIsWhisperBase() {
+    func testDefaultActiveModelIsCohereNano() {
         let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
-        XCTAssertEqual(settings.activeModelID, ModelCatalog.whisperBase.id)
-        XCTAssertEqual(settings.activeModel, ModelCatalog.whisperBase)
+        XCTAssertEqual(settings.activeModelID, ModelCatalog.cohereTranscribe2Nano.id)
+        XCTAssertEqual(settings.activeModel, ModelCatalog.cohereTranscribe2Nano)
     }
 
     func testActiveModelRoundTripsThroughStorage() {

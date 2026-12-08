@@ -15,11 +15,11 @@ final class TranscriptionModelTests: EarshotTestCase {
     func testGroupsModelsByEngineInAFixedOrder() {
         let groups = ModelCatalog.grouped()
 
-        XCTAssertEqual(groups.map(\.engine), [.whisper, .parakeet, .cohere])
-        XCTAssertEqual(groups[0].models.map(\.name),
-                       ["Tiny", "Base", "Base English", "Small", "Large v3 Turbo"])
+        XCTAssertEqual(groups.map(\.engine), [.cohere, .parakeet, .whisper], "most accurate first")
+        XCTAssertEqual(groups[0].models.map(\.name), ["Transcribe 2 Nano"])
         XCTAssertEqual(groups[1].models.map(\.name), ["TDT 0.6B v2", "TDT 0.6B v3", "Ultra"])
-        XCTAssertEqual(groups[2].models.map(\.name), ["Transcribe 2 Nano"])
+        XCTAssertEqual(groups[2].models.map(\.name),
+                       ["Tiny", "Base", "Base English", "Small", "Large v3 Turbo"])
     }
 
     /// An engine with nothing to offer gets no heading — a "Parakeet" group
@@ -88,10 +88,10 @@ final class TranscriptionModelTests: EarshotTestCase {
 
     // MARK: - A fresh install
 
-    func testFreshInstallHasWhisperBaseActiveAndNothingDownloaded() {
+    func testFreshInstallHasTheDefaultModelActiveAndNothingDownloaded() {
         let service = makeModelService()
 
-        XCTAssertEqual(service.activeModel, ModelCatalog.whisperBase)
+        XCTAssertEqual(service.activeModel, ModelCatalog.defaultModel)
         XCTAssertTrue(service.downloadedIDs.isEmpty)
         XCTAssertEqual(service.diskUsage, 0)
         XCTAssertEqual(ModelCatalog.all.filter { service.isActive($0) }.count, 1,
@@ -109,7 +109,7 @@ final class TranscriptionModelTests: EarshotTestCase {
 
         XCTAssertTrue(service.isDownloaded(model))
         XCTAssertFalse(service.isActive(model), "downloading is not activating")
-        XCTAssertEqual(service.activeModel, ModelCatalog.whisperBase)
+        XCTAssertEqual(service.activeModel, ModelCatalog.defaultModel)
         XCTAssertNil(service.progress[model.id], "the row goes back to a finished state")
         XCTAssertGreaterThan(service.diskUsage, 0)
     }
@@ -217,7 +217,7 @@ final class TranscriptionModelTests: EarshotTestCase {
         XCTAssertFalse(service.isDownloaded(model))
         XCTAssertFalse(FileManager.default.fileExists(atPath: service.folder(for: model).path),
                        "a failed download left files behind")
-        XCTAssertEqual(service.activeModel, ModelCatalog.whisperBase, "the active model is untouched")
+        XCTAssertEqual(service.activeModel, ModelCatalog.defaultModel, "the active model is untouched")
 
         shouldFail.value = false
         service.startDownload(model)
@@ -234,7 +234,7 @@ final class TranscriptionModelTests: EarshotTestCase {
         let model = ModelCatalog.whisperSmall
 
         XCTAssertFalse(service.activate(model))
-        XCTAssertEqual(service.activeModel, ModelCatalog.whisperBase)
+        XCTAssertEqual(service.activeModel, ModelCatalog.defaultModel)
 
         service.startDownload(model)
         await settle(service, model)
@@ -271,7 +271,7 @@ final class TranscriptionModelTests: EarshotTestCase {
         XCTAssertFalse(service.isDownloaded(model))
         XCTAssertFalse(FileManager.default.fileExists(atPath: service.folder(for: model).path))
         XCTAssertLessThan(service.diskUsage, used)
-        XCTAssertEqual(service.activeModel, ModelCatalog.whisperBase, "the active model is untouched")
+        XCTAssertEqual(service.activeModel, ModelCatalog.defaultModel, "the active model is untouched")
     }
 
     func testTheActiveModelCannotBeRemoved() async {

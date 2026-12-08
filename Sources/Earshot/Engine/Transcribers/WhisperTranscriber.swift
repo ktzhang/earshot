@@ -28,7 +28,7 @@ actor WhisperTranscriber: Transcribing {
 
     private var whisper: WhisperKit?
 
-    init(model: TranscriptionModel = ModelCatalog.defaultModel) {
+    init(model: TranscriptionModel = ModelCatalog.whisperBase) {
         self.model = model
     }
 

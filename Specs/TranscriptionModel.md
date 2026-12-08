@@ -62,14 +62,14 @@ language the active model cannot transcribe — is `Specs/Languages.md`.
 1. Open **Settings… → Transcription**.
 
 Assert: an **Available Models** section sits below the active model.
-Assert: its models are grouped under three headings, **Whisper**, **Parakeet**
-and **Cohere**, in that order.
-Assert: the **Whisper** group lists Tiny, Base, Small and Large v3 Turbo.
+Assert: its models are grouped under three headings, **Cohere**, **Parakeet**
+and **Whisper**, in that order — the most accurate engine first.
+Assert: the **Cohere** group lists Cohere Transcribe 2 Nano, at about 530 MB,
+noted as dropping filler words.
 Assert: the **Parakeet** group lists Parakeet TDT 0.6B v2, Parakeet TDT 0.6B v3
 and Parakeet Ultra, at about 450 MB, 470 MB and 630 MB, and only Ultra is noted
 as the most accurate.
-Assert: the **Cohere** group lists Cohere Transcribe 2 Nano, at about 530 MB,
-noted as dropping filler words.
+Assert: the **Whisper** group lists Tiny, Base, Small and Large v3 Turbo.
 Assert: each group heading says in a few words what the engine is, such as
 "multilingual" or "fastest".
 Assert: every model row shows its name, its download size and, where it
@@ -93,17 +93,18 @@ Assert: the collapsed state is remembered the next time the pane is opened.
 ## Model states on a fresh install
 
 1. Remove `~/Library/Application Support/Earshot/`.
-2. Complete setup, taking the preselected Whisper Base.
+2. Complete setup, taking the preselected Cohere Transcribe 2 Nano.
 3. Open **Settings… → Transcription**.
 
-Assert: the **Active Model** section names Whisper Base.
-Assert: Whisper Base is the only model marked active in **Available Models**.
+Assert: the **Active Model** section names Cohere Transcribe 2 Nano.
+Assert: Cohere Transcribe 2 Nano is the only model marked active in **Available
+Models**.
 Assert: the active row is marked with a label reading **Active**, not only a
 highlight.
 Assert: every other model offers a download control and nothing else.
-Assert: no model other than Whisper Base has been downloaded.
+Assert: no model other than Cohere Transcribe 2 Nano has been downloaded.
 Assert: choosing a different model during setup instead makes that one the
-active model here, and leaves Whisper Base undownloaded.
+active model here, and leaves Cohere Transcribe 2 Nano undownloaded.
 
 ## Downloads a model
 
@@ -160,7 +161,8 @@ Assert: the active model is unaffected by the failure.
 Assert: the **Active Model** section changes to Whisper Small, along with its
 size on disk and its language count.
 Assert: the **Active** label moves to Whisper Small in the list.
-Assert: Whisper Base stays downloaded and now offers **Activate**.
+Assert: the model that was active before stays downloaded and now offers
+**Activate**.
 Assert: the model reloads once.
 Assert: the status indicator returns to **Ready** when the reload finishes.
 Assert: the menu bar icon shows the loading state while it reloads.
@@ -182,8 +184,8 @@ Assert: the active row offers neither **Activate** nor a download control.
 
 Assert: both utterances are inserted.
 Assert: each is inserted in the language it was spoken in.
-Assert: the transcriptions come from Whisper Small — nothing falls back to
-Whisper Base.
+Assert: the transcriptions come from Whisper Small — nothing falls back to the
+model that was active before.
 
 ## Switching engines
 

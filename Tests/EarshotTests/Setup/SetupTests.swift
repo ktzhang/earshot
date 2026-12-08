@@ -61,7 +61,7 @@ final class SetupTests: EarshotTestCase {
         let harness = makeHarness()
 
         harness.setup.download()
-        await settleSetup(harness, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.defaultModel)
 
         XCTAssertFalse(harness.setup.isExpanded(.model), "a finished card folds away")
         XCTAssertEqual(harness.setup.firstNeedingAttention, .permission(.microphone))
@@ -78,7 +78,7 @@ final class SetupTests: EarshotTestCase {
         })
 
         harness.setup.download()
-        await waitUntil("the download to start") { harness.models.isDownloading(ModelCatalog.whisperBase) }
+        await waitUntil("the download to start") { harness.models.isDownloading(ModelCatalog.defaultModel) }
 
         XCTAssertTrue(harness.setup.isExpanded(.model), "its progress stays on screen")
         XCTAssertTrue(harness.setup.isExpanded(.permission(.microphone)), "and the next card opens under it")
@@ -113,7 +113,7 @@ final class SetupTests: EarshotTestCase {
         let harness = makeHarness()
         harness.grant(.microphone)
         harness.setup.download()
-        await settleSetup(harness, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.defaultModel)
 
         for requirement in [SetupRequirement.model, .wakeWords, .permission(.microphone)] {
             XCTAssertTrue(harness.setup.isSatisfied(requirement), "\(requirement.id) should be settled")
@@ -131,7 +131,7 @@ final class SetupTests: EarshotTestCase {
         let harness = makeHarness()
 
         harness.setup.download()
-        await settleSetup(harness, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.defaultModel)
         XCTAssertFalse(harness.setup.isComplete, "the model alone is not enough")
 
         harness.grant(.microphone)
@@ -154,7 +154,7 @@ final class SetupTests: EarshotTestCase {
         let harness = makeHarness()
 
         harness.setup.download()
-        await settleSetup(harness, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.defaultModel)
         harness.grantBothPermissions()
         XCTAssertTrue(harness.setup.isComplete)
 
@@ -197,7 +197,7 @@ final class SetupTests: EarshotTestCase {
         await settleSetup(harness, ModelCatalog.whisperSmall)
         await waitUntil("the deferred read") { readBack.value.contains { $0.hasPrefix("deferred:") } }
 
-        XCTAssertTrue(readBack.value.contains("immediate:" + ModelCatalog.whisperBase.id),
+        XCTAssertTrue(readBack.value.contains("immediate:" + ModelCatalog.defaultModel.id),
                       "read from the assignment itself, the setting is still the old model")
         XCTAssertTrue(readBack.value.contains("deferred:" + ModelCatalog.whisperSmall.id),
                       "read a turn later, it is the model that completed harness.setup")

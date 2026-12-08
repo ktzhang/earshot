@@ -25,10 +25,11 @@ and everything after that is offline.
 - **Multiple languages.** You can pick the languages you use and it detects
   automatically which one you're speaking, so you can answer an email in Polish and go
   back to English without switching modes.
-- **A choice of transcription model.** Whisper trades speed for accuracy across its
-  five sizes; Parakeet is considerably faster and covers English or twenty-four
-  languages; Cohere's Transcribe 2 Nano is the most accurate across its fourteen and
-  leaves out filler words like "um". You pick one in Settings and can swap it at any time.
+- **A choice of transcription model.** Cohere's Transcribe 2 Nano, the default, is the
+  most accurate across its fourteen languages and leaves out filler words like "um";
+  Parakeet is the fastest and covers English or twenty-four languages; Whisper trades
+  speed for accuracy across its five sizes and covers the most languages. You pick one
+  in setup and can swap it in Settings at any time.
 - **Push to talk, if you'd rather.** Always-on listening is the default, but you can
   record a hotkey and switch to **Hold to talk**: Earshot then listens only while
   you hold the key, and transcribes what you said when you let go.
@@ -195,7 +196,7 @@ Settings is split into four panes.
 **Transcription**
 
 - **Active Model**: which model transcribes, with the languages it recognizes and whether it can translate. Selecting languages narrows what the engine is given — fewer languages improves accuracy, and at least one must be selected.
-- **Available Models**: everything Earshot can run, grouped by engine, each one downloadable and removable. Whisper offers Tiny, Base, Base English, Small and Large v3 Turbo. Parakeet offers TDT 0.6B v2 for English, and v3 and Ultra across twenty-four languages — Ultra is v3 post-trained by Moondream, more accurate in every one of them at the same speed. Cohere offers Transcribe 2 Nano across fourteen languages: fewer errors than Ultra, with filler words such as "um" always left out. One model is active at a time, and the active one can't be removed.
+- **Available Models**: everything Earshot can run, grouped by engine with the most accurate first, each one downloadable and removable. Cohere offers Transcribe 2 Nano, the default, across fourteen languages: fewer errors than Ultra, with filler words such as "um" always left out. Parakeet offers TDT 0.6B v2 for English, and v3 and Ultra across twenty-four languages — Ultra is v3 post-trained by Moondream, more accurate in every one of them at the same speed. Whisper offers Tiny, Base, Base English, Small and Large v3 Turbo. One model is active at a time, and the active one can't be removed.
 
 A model that doesn't support a language you've selected leaves it inert rather than
 forgetting it — going back to a model that does brings it back. Translation is

@@ -261,7 +261,7 @@ The buffering mirrors `AudioFeatures._streaming_features` in openWakeWord frame 
 
 ## Transcription
 
-WhisperKit with CoreML, running on the Neural Engine. Which model is up to the user: `ModelCatalog` offers Whisper's tiny, base, base.en, small and large-v3 turbo, and `base` is the default — small, fast and multilingual, the balance dictation wants.
+CoreML, running on the Neural Engine. Which model is up to the user: `ModelCatalog` offers Cohere Transcribe 2 Nano, Parakeet TDT 0.6B v2, v3 and Ultra, and Whisper's tiny, base, base.en, small and large-v3 turbo, listed by engine with the most accurate first. Cohere Transcribe 2 Nano is the default: the most accurate of them, and still back in about a tenth of a second for a sentence. Its fourteen languages are the trade, which is why setup offers the rest.
 
 **Three engines.** `Transcribing` is the whole contract: audio in, text and a language out. `TranscriberFactory` picks the implementation from `model.engine`, and `EngineController` rebuilds the transcriber whenever the active model changes. Whisper is told which language to decode and can be asked to translate; Parakeet decides for itself, takes at most a hint, and cannot translate at all; Cohere is given the language when only one is selected but treats it as a hint too — told English, it writes Polish speech as Polish — and cannot translate either. So the translate setting is unticked and disabled while a Parakeet or Cohere model is active, rather than left visible and inert.
 
@@ -417,7 +417,7 @@ One window rather than the two that used to appear in sequence. The same window 
 
 A running download is deliberately skipped when choosing which card to open. It keeps its own card expanded to show progress, and the next requirement opens beneath it — the slow step and the permissions proceed at once, which a wizard could not do.
 
-Nothing is fetched unasked. A fresh install preselects Whisper Base and waits for **Download**; an install whose active model has lost its files preselects that model rather than the default, and still waits. `SetupCoordinator.download()` activates only once the bytes have landed, so a cancelled or failed download leaves nothing loaded that isn't there.
+Nothing is fetched unasked. A fresh install preselects Cohere Transcribe 2 Nano and waits for **Download**; an install whose active model has lost its files preselects that model rather than the default, and still waits. `SetupCoordinator.download()` activates only once the bytes have landed, so a cancelled or failed download leaves nothing loaded that isn't there.
 
 The wake word models are the one card that asks for nothing. Nobody chooses them, so `SetupCoordinator` starts `WakeWordSetup.startDownload()` as soon as it exists and the card comes up already downloading — its progress is a fraction of the files this run has to fetch, since the fetch reports nothing finer than a finished file. A failure stays on the card with a **Try Again** rather than reaching the menu bar, and is not retried by a refresh: reopening the window or the menu must not quietly start it over.
 

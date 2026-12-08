@@ -145,24 +145,24 @@ final class ParakeetModelTests: EarshotTestCase {
         defer { controller.stop() }
 
         controller.start()
-        XCTAssertEqual(requested.value, [ModelCatalog.whisperBase.id])
+        XCTAssertEqual(requested.value, [ModelCatalog.defaultModel.id])
 
         // A restart with the same model reuses the loaded one.
         controller.stop()
         controller.start()
-        XCTAssertEqual(requested.value, [ModelCatalog.whisperBase.id],
+        XCTAssertEqual(requested.value, [ModelCatalog.defaultModel.id],
                        "restarting must not reload the same weights")
 
         settings.activeModelID = ModelCatalog.whisperSmall.id
         controller.stop()
         controller.start()
-        XCTAssertEqual(requested.value, [ModelCatalog.whisperBase.id, ModelCatalog.whisperSmall.id])
+        XCTAssertEqual(requested.value, [ModelCatalog.defaultModel.id, ModelCatalog.whisperSmall.id])
 
         // And across engines, where the weights have nothing in common.
         settings.activeModelID = ModelCatalog.parakeetV3.id
         controller.stop()
         controller.start()
-        XCTAssertEqual(requested.value, [ModelCatalog.whisperBase.id,
+        XCTAssertEqual(requested.value, [ModelCatalog.defaultModel.id,
                                          ModelCatalog.whisperSmall.id,
                                          ModelCatalog.parakeetV3.id])
     }

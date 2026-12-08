@@ -28,7 +28,7 @@ actor ParakeetTranscriber: Transcribing {
 
     private var manager: AsrManager?
 
-    init(model: TranscriptionModel = ModelCatalog.defaultModel) {
+    init(model: TranscriptionModel = ModelCatalog.parakeetV3) {
         self.model = model
         // A Whisper model here would be a programmer error at the factory, not
         // something to fail a dictation over; v3 is the sane fallback.

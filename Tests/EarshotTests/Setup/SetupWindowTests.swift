@@ -153,7 +153,7 @@ final class SetupWindowTests: EarshotTestCase {
         let (controller, harness) = makeWindow(system: system)
         controller.show()
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperBase)
+        await settle(harness.models, ModelCatalog.defaultModel)
 
         harness.grant(.microphone)
 

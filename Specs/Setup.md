@@ -58,8 +58,8 @@ at its top-left corner.
 Assert: the card explains that the model runs locally: "Download a model that
 will be used locally on your Mac for the transcription. You can change it later
 in settings."
-Assert: the model control is preselected to Whisper Base and names its download
-size.
+Assert: the model control is preselected to Cohere Transcribe 2 Nano and names
+its download size.
 Assert: no download starts until **Download** is clicked.
 Assert: the card shows a progress indicator, how much of the download has
 arrived, and a control to cancel it.
@@ -313,7 +313,7 @@ dictation becomes available again.
 Assert: the setup window opens with the Hot Word card and both permissions
 collapsed and ticked.
 Assert: the model card is the expanded one, preselected to the model that was
-active before, not to Whisper Base.
+active before, not to the default, Cohere Transcribe 2 Nano.
 Assert: the model is not re-downloaded until **Download** is clicked.
 Assert: dictation becomes available once the download finishes, and not before.
 

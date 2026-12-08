@@ -125,11 +125,13 @@ enum ModelCatalog {
 
     private static let cohereModels: [TranscriptionModel] = [cohereTranscribe2Nano]
 
-    static let all: [TranscriptionModel] = whisperModels + parakeetModels + cohereModels
+    static let all: [TranscriptionModel] = cohereModels + parakeetModels + whisperModels
 
-    /// Small, fast and multilingual — the balance dictation wants, where a
-    /// batch has to come back before the user has finished their next sentence.
-    static let defaultModel = whisperBase
+    /// The most accurate model Earshot runs, and still back in about a tenth of
+    /// a second for a sentence — well before the user has finished their next
+    /// one. Its fourteen languages are the price: setup preselects it, and
+    /// anyone who needs another language picks a Whisper model there instead.
+    static let defaultModel = cohereTranscribe2Nano
 
     static func model(id: String) -> TranscriptionModel? {
         all.first { $0.id == id }

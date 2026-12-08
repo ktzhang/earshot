@@ -104,7 +104,7 @@ final class SetupWakeWordTests: EarshotTestCase {
                        "and the card asking for something is not this one")
 
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperBase)
+        await settle(harness.models, ModelCatalog.defaultModel)
 
         XCTAssertEqual(harness.setup.firstNeedingAttention, .permission(.microphone),
                        "the permissions come up under a download still running")
@@ -118,7 +118,7 @@ final class SetupWakeWordTests: EarshotTestCase {
         let harness = makeHarness()
         harness.grantBothPermissions()
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperBase)
+        await settle(harness.models, ModelCatalog.defaultModel)
 
         await waitUntil("setup to finish") { harness.setup.isComplete }
 
@@ -132,7 +132,7 @@ final class SetupWakeWordTests: EarshotTestCase {
         let harness = makeHarness(files: .present)
         harness.grantBothPermissions()
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperBase)
+        await settle(harness.models, ModelCatalog.defaultModel)
         XCTAssertTrue(harness.setup.isComplete)
 
         try? FileManager.default.removeItem(at: harness.wakeWordDirectory.appendingPathComponent("alexa.onnx"))

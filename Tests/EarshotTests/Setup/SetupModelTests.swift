@@ -15,30 +15,30 @@ final class SetupModelTests: EarshotTestCase {
 
     // MARK: - Choosing and downloading
 
-    func testTheModelCardOffersWhisperBaseWithoutFetchingIt() async {
+    func testTheModelCardOffersTheDefaultModelWithoutFetchingIt() async {
         let fetched = TestBox(0)
         let harness = makeHarness(download: { model, base, _ in
             fetched.mutate { $0 += 1 }
             FakeModelDownload.write(model, into: base)
         })
 
-        XCTAssertEqual(harness.setup.chosenModel, ModelCatalog.whisperBase)
+        XCTAssertEqual(harness.setup.chosenModel, ModelCatalog.defaultModel)
         XCTAssertEqual(harness.setup.modelCardTitle, "Choose a model")
 
         await assertNever("a download nobody asked for") { fetched.value > 0 }
-        XCTAssertFalse(harness.models.isDownloaded(ModelCatalog.whisperBase))
+        XCTAssertFalse(harness.models.isDownloaded(ModelCatalog.defaultModel))
     }
 
     func testDownloadingTheChosenModelMakesItActive() async {
         let harness = makeHarness()
 
         harness.setup.download()
-        await settleSetup(harness, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.defaultModel)
 
-        XCTAssertTrue(harness.models.isDownloaded(ModelCatalog.whisperBase))
-        XCTAssertEqual(harness.settings.activeModelID, ModelCatalog.whisperBase.id)
+        XCTAssertTrue(harness.models.isDownloaded(ModelCatalog.defaultModel))
+        XCTAssertEqual(harness.settings.activeModelID, ModelCatalog.defaultModel.id)
         XCTAssertTrue(harness.setup.isSatisfied(.model))
-        XCTAssertEqual(harness.setup.modelCardTitle, "Whisper Base")
+        XCTAssertEqual(harness.setup.modelCardTitle, ModelCatalog.defaultModel.displayName)
     }
 
     func testChoosingAnotherModelChangesWhatIsFetched() async {
@@ -49,7 +49,7 @@ final class SetupModelTests: EarshotTestCase {
         await settleSetup(harness, ModelCatalog.whisperSmall)
 
         XCTAssertTrue(harness.models.isDownloaded(ModelCatalog.whisperSmall))
-        XCTAssertFalse(harness.models.isDownloaded(ModelCatalog.whisperBase))
+        XCTAssertFalse(harness.models.isDownloaded(ModelCatalog.defaultModel))
         XCTAssertEqual(harness.settings.activeModelID, ModelCatalog.whisperSmall.id)
     }
 
@@ -79,11 +79,11 @@ final class SetupModelTests: EarshotTestCase {
         harness.grantBothPermissions()
 
         harness.setup.download()
-        await waitUntil("the download to start") { harness.models.isDownloading(ModelCatalog.whisperBase) }
+        await waitUntil("the download to start") { harness.models.isDownloading(ModelCatalog.defaultModel) }
         harness.setup.cancelDownload()
 
-        XCTAssertFalse(harness.models.isDownloading(ModelCatalog.whisperBase))
-        XCTAssertFalse(harness.models.isDownloaded(ModelCatalog.whisperBase))
+        XCTAssertFalse(harness.models.isDownloading(ModelCatalog.defaultModel))
+        XCTAssertFalse(harness.models.isDownloaded(ModelCatalog.defaultModel))
         XCTAssertFalse(harness.setup.isSatisfied(.model))
         XCTAssertFalse(harness.setup.isComplete)
         XCTAssertTrue(harness.setup.canChooseModel, "the choice comes back once nothing is running")
@@ -95,7 +95,7 @@ final class SetupModelTests: EarshotTestCase {
         })
 
         harness.setup.download()
-        await waitUntil("the download to start") { harness.models.isDownloading(ModelCatalog.whisperBase) }
+        await waitUntil("the download to start") { harness.models.isDownloading(ModelCatalog.defaultModel) }
 
         XCTAssertFalse(harness.setup.canChooseModel)
         harness.setup.cancelDownload()
@@ -109,7 +109,7 @@ final class SetupModelTests: EarshotTestCase {
         })
 
         harness.setup.download()
-        await settleSetup(harness, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.defaultModel)
 
         XCTAssertNotNil(harness.setup.failure)
         XCTAssertTrue(harness.setup.isBusy(.model))
@@ -125,14 +125,14 @@ final class SetupModelTests: EarshotTestCase {
         })
 
         harness.setup.download()
-        await settleSetup(harness, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.defaultModel)
         XCTAssertFalse(harness.setup.canChooseModel)
 
         harness.setup.chooseAnotherModel()
 
         XCTAssertNil(harness.setup.failure)
         XCTAssertTrue(harness.setup.canChooseModel)
-        XCTAssertEqual(harness.setup.chosenModel, ModelCatalog.whisperBase,
+        XCTAssertEqual(harness.setup.chosenModel, ModelCatalog.defaultModel,
                        "still selected, so a smaller one can be picked instead")
     }
 
@@ -183,7 +183,7 @@ final class SetupModelTests: EarshotTestCase {
         harness.models.startDownload(ModelCatalog.whisperSmall)
         await settle(harness.models, ModelCatalog.whisperSmall)
         harness.setup.download()
-        await settleSetup(harness, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.defaultModel)
         harness.grantBothPermissions()
         XCTAssertTrue(harness.setup.isComplete)
 

@@ -27,7 +27,7 @@ final class WhisperConfigurationTests: XCTestCase {
     /// decision. Asserting on it directly says which of the two ways of
     /// satisfying the rule above is the one in use.
     func testLoadingIsStatedRatherThanInferredFromAModelFolder() {
-        let config = WhisperTranscriber.configuration(for: ModelCatalog.defaultModel)
+        let config = WhisperTranscriber.configuration(for: ModelCatalog.whisperBase)
         XCTAssertEqual(config.load, true, "loading has to be asked for, not left to the default")
     }
 }

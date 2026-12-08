@@ -6,9 +6,10 @@ import Foundation
 /// sits under. The dictation engine that `EngineController` starts and stops is
 /// a different thing entirely; this one is only ever a property of a model.
 enum TranscriptionEngineKind: String, Codable, CaseIterable, Hashable {
-    case whisper
-    case parakeet
+    // The order the pane and setup list the engines in: most accurate first.
     case cohere
+    case parakeet
+    case whisper
 
     var displayName: String {
         switch self {
