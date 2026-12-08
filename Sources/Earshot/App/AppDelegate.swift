@@ -387,5 +387,24 @@ extension AppDelegate: NSMenuDelegate {
         menu.addItem(NSMenuItem(title: "About Earshot", action: #selector(showAbout), keyEquivalent: ""))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Earshot", action: #selector(quitApp), keyEquivalent: "q"))
+
+        drawShortcutLabel(for: action, in: menu)
+    }
+
+    /// fn, or any modifier held on its own, beside **Start Listening** and
+    /// **Stop Listening** — where a key equivalent would be, since the menu has
+    /// no key equivalent for one to draw. Laid out once every line is in, so
+    /// the label can stand past the widest of them.
+    private func drawShortcutLabel(for action: MenuBarAction, in menu: NSMenu) {
+        guard let label = action.shortcutLabel(AppSettings.shared.listeningHotkey) else {
+            dictateMenuItem.attributedTitle = nil
+            return
+        }
+        let font = NSFont.menuFont(ofSize: 0)
+        func width(_ text: String) -> CGFloat { (text as NSString).size(withAttributes: [.font: font]).width }
+
+        let widest = menu.items.map { width($0.title) }.max() ?? 0
+        let needed = width(action.title) + 24 + width(label)
+        dictateMenuItem.attributedTitle = MenuBarAction.title(action.title, shortcut: label, endingAt: max(widest + 16, needed))
     }
 }

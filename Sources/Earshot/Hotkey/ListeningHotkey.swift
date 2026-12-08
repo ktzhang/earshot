@@ -44,6 +44,17 @@ struct ListeningHotkey: Equatable {
     /// is open. Empty for a modifier on its own, which a menu cannot show.
     var menuKeyEquivalent: String { character }
 
+    /// A modifier held on its own as the menu draws it beside an item, which
+    /// it does in place of the key equivalent it cannot have: with its side —
+    /// the whole of what tells Right Option from Left — or as fn.
+    var sidedLabel: String {
+        if modifiers.contains(.function) { return "fn" }
+        return (Self.rightHandModifierKeys.contains(keyCode) ? "Right " : "Left ") + displayString
+    }
+
+    /// Right Command, Right Shift, Right Option and Right Control.
+    private static let rightHandModifierKeys: Set<UInt16> = [54, 60, 61, 62]
+
     /// Keys whose character is blank or unreadable in a menu. Anything else
     /// draws as itself, uppercased.
     private static let namedKeys: [UInt16: String] = [
