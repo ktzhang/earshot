@@ -3,10 +3,12 @@ import XCTest
 
 /// `Specs/SubmitCommand.md` through the controller: what reaches the
 /// pasteboard, what the menu keeps, and whether Return follows.
+///
+/// The command is off on a fresh install, so every test that wants it says so.
 @MainActor
 final class EnterCommandTests: EarshotTestCase {
     func testThePhraseAtTheEndPastesTheRestThenPressesReturn() async throws {
-        let harness = try await makeHarness(transcribing: "Review this PR. Enter.")
+        let harness = try await makeHarness(transcribing: "Review this PR. Send.") { $0.submitCommandEnabled = true }
         defer { harness.controller.stop() }
 
         try await harness.dictateOneBatch()
@@ -19,7 +21,7 @@ final class EnterCommandTests: EarshotTestCase {
     }
 
     func testThePhraseOnItsOwnOnlyPressesReturn() async throws {
-        let harness = try await makeHarness(transcribing: "Enter.")
+        let harness = try await makeHarness(transcribing: "Send.") { $0.submitCommandEnabled = true }
         defer { harness.controller.stop() }
 
         try await harness.dictateOneBatch()
@@ -32,31 +34,33 @@ final class EnterCommandTests: EarshotTestCase {
 
     /// Run into the sentence, the phrase is a word like any other.
     func testThePhraseRunIntoASentenceIsPasted() async throws {
-        let harness = try await makeHarness(transcribing: "Then press enter.")
+        let harness = try await makeHarness(transcribing: "Ready to send.") { $0.submitCommandEnabled = true }
         defer { harness.controller.stop() }
 
         try await harness.dictateOneBatch()
         await waitUntil("the text is pasted") { harness.injector.injected.count == 1 }
 
-        XCTAssertEqual(harness.injector.injected, ["Then press enter."])
+        XCTAssertEqual(harness.injector.injected, ["Ready to send."])
         XCTAssertTrue(harness.injector.returns.isEmpty)
     }
 
-    func testTurnedOffThePhraseIsPastedWithTheRest() async throws {
-        let harness = try await makeHarness(transcribing: "Review this PR. Enter.") {
-            $0.submitCommandEnabled = false
-        }
+    /// Off is how a fresh install has it: the phrase is pasted like the rest.
+    func testOffThePhraseIsPastedWithTheRest() async throws {
+        let harness = try await makeHarness(transcribing: "Review this PR. Send.")
         defer { harness.controller.stop() }
 
         try await harness.dictateOneBatch()
         await waitUntil("the text is pasted") { harness.injector.injected.count == 1 }
 
-        XCTAssertEqual(harness.injector.injected, ["Review this PR. Enter."])
+        XCTAssertEqual(harness.injector.injected, ["Review this PR. Send."])
         XCTAssertTrue(harness.injector.returns.isEmpty)
     }
 
     func testTheUsersOwnPhraseIsTheOneListenedFor() async throws {
-        let harness = try await makeHarness(transcribing: "Ship it. Send.") { $0.submitPhrase = "send" }
+        let harness = try await makeHarness(transcribing: "Ship it. Enter.") {
+            $0.submitCommandEnabled = true
+            $0.submitPhrase = "enter"
+        }
         defer { harness.controller.stop() }
 
         try await harness.dictateOneBatch()

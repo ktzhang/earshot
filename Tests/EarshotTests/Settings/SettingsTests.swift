@@ -20,18 +20,18 @@ final class SettingsTests: EarshotTestCase {
         XCTAssertEqual(settings.listeningMode, .alwaysOn, "a fresh install listens in the background")
         XCTAssertFalse(settings.muteOutputWhileTalking, "silencing other apps reaches beyond Earshot, so it is the user's choice")
         XCTAssertEqual(settings.pauseBeforeInserting, BatchRules.defaultSilenceDuration, "the pause the engine has always waited for")
-        XCTAssertTrue(settings.submitCommandEnabled, "the phrase has to stand apart to count, so it can be on from the start")
-        XCTAssertEqual(settings.submitPhrase, "enter")
+        XCTAssertFalse(settings.submitCommandEnabled, "sending messages by voice is the user's to turn on")
+        XCTAssertEqual(settings.submitPhrase, "send")
     }
 
     func testTheSubmitCommandRoundTrips() {
         let defaults = makeDefaults()
         let settings = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
-        settings.submitCommandEnabled = false
+        settings.submitCommandEnabled = true
         settings.submitPhrase = "send it"
 
         let reloaded = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
-        XCTAssertFalse(reloaded.submitCommandEnabled, "a stored false is not a missing key")
+        XCTAssertTrue(reloaded.submitCommandEnabled)
         XCTAssertEqual(reloaded.submitPhrase, "send it")
     }
 

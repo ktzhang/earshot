@@ -35,7 +35,7 @@ struct DictationSettingsView: View {
                     Toggle("Press Return when you say the command", isOn: $settings.submitCommandEnabled)
                     TextField("Command", text: $settings.submitPhrase, prompt: Text(AppSettings.defaultSubmitPhrase))
                         .disabled(!settings.submitCommandEnabled)
-                    Text("Say it at the end, after a short pause — \"…this PR. Enter.\" — and the rest is pasted, then Return is pressed. Run into a sentence, like \"please enter your name\", it is just a word.")
+                    Text("Say it at the end, after a short pause — \"…this PR. Send.\" — and the rest is pasted, then Return is pressed. Run into a sentence, like \"ready to send\", it is just a word.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
