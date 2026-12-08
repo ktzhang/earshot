@@ -30,6 +30,8 @@ struct ListeningHotkey: Equatable {
 
     /// What the settings row shows, in the order macOS writes shortcuts in.
     var displayString: String {
+        // fn has no symbol in a shortcut, and is only ever held on its own.
+        if isModifierOnly, modifiers.contains(.function) { return "fn" }
         var symbols = ""
         if modifiers.contains(.control) { symbols += "⌃" }
         if modifiers.contains(.option) { symbols += "⌥" }
@@ -64,6 +66,23 @@ struct ListeningHotkey: Equatable {
     static func normalized(_ flags: NSEvent.ModifierFlags) -> NSEvent.ModifierFlags {
         flags.intersection([.control, .option, .shift, .command])
     }
+
+    /// fn, which is the Globe key on newer keyboards.
+    static let functionKeyCode: UInt16 = 63
+
+    /// What a change to `keyCode`'s modifier state is worth: the four
+    /// `normalized` keeps, and fn as well when the key is fn's own.
+    ///
+    /// fn reaches the app only as the function bit, which `normalized` has to
+    /// drop because the arrow keys carry it too. On fn's own key it can mean
+    /// nothing else, so that is the one place it counts.
+    static func modifiers(of flags: NSEvent.ModifierFlags, forKey keyCode: UInt16) -> NSEvent.ModifierFlags {
+        var modifiers = normalized(flags)
+        if keyCode == functionKeyCode, flags.contains(.function) {
+            modifiers.insert(.function)
+        }
+        return modifiers
+    }
 }
 
 // MARK: - Storage
@@ -94,6 +113,6 @@ extension ListeningHotkey {
 
         self.keyCode = UInt16(keyCode)
         self.character = character
-        self.modifiers = Self.normalized(NSEvent.ModifierFlags(rawValue: UInt(modifiers)))
+        self.modifiers = Self.modifiers(of: NSEvent.ModifierFlags(rawValue: UInt(modifiers)), forKey: UInt16(keyCode))
     }
 }

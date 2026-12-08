@@ -173,6 +173,32 @@ final class ListeningHotkeyMonitorTests: XCTestCase {
         XCTAssertEqual(presses, 0)
     }
 
+    // MARK: - fn
+
+    private let fn = ListeningHotkey(keyCode: 63, character: "", modifiers: [.function])
+
+    /// fn is a modifier like any other once it is the hotkey: reported down
+    /// and up, and passed on, since every app tracks which keys are down.
+    func testFnIsReportedDownAndUpAndStillReachesTheApplication() {
+        monitor.update(fn)
+
+        XCTAssertTrue(send(modifier(63, held: [.maskSecondaryFn]), as: .flagsChanged))
+        XCTAssertEqual(presses, 1)
+
+        XCTAssertTrue(send(modifier(63, held: []), as: .flagsChanged))
+        XCTAssertEqual(releases, 1)
+    }
+
+    /// An arrow key carries the function bit too; that is not fn going down.
+    func testAKeyCarryingTheFunctionBitIsNotFn() {
+        monitor.update(fn)
+
+        send(key(123, down: true, modifiers: [.maskSecondaryFn]), as: .keyDown)
+        send(modifier(59, held: [.maskSecondaryFn, .maskControl]), as: .flagsChanged)
+
+        XCTAssertEqual(presses, 0)
+    }
+
     // MARK: - A key that never comes back up
 
     func testChangingTheCombinationForgetsTheKeyHeldOnTheOldOne() {

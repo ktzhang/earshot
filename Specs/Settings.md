@@ -127,6 +127,23 @@ Assert: it is stored and re-registered like any other combination.
 A bare modifier types nothing while held, which is what makes it the
 combination hold to talk wants.
 
+## Records fn on its own
+
+1. Click the hotkey row.
+2. Press fn — 🌐 on newer keyboards — briefly and release it.
+
+Assert: the row shows **fn** as the recorded combination.
+Assert: it behaves as any modifier on its own does: a tap toggles always-on
+listening, and holding it is the hold in **Hold to talk**.
+Assert: the arrow and function keys, which carry the same flag as fn, neither
+record as fn nor trip it once it is the hotkey.
+Assert: fn held with ⌃, ⌥, ⇧ or ⌘ is not fn on its own.
+
+macOS reports fn only as a flag, so the press reaches other apps too. Anything
+else bound to fn acts on it as well — another dictation app's push-to-talk, or
+**Press 🌐 key to** in System Settings → Keyboard when it is set to anything but
+**Do Nothing**.
+
 ## Refuses a combination that is already taken
 
 1. Click the hotkey row.

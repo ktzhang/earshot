@@ -98,4 +98,26 @@ final class HotkeyRecorderTests: XCTestCase {
 
         XCTAssertEqual(recorder.flagsChanged(keyCode: 61, modifiers: []), .pending)
     }
+
+    // MARK: - fn
+
+    /// fn is reported only as the function bit, which the arrow keys carry
+    /// too, so it counts on its own key alone — and then it is recorded the
+    /// way any other single modifier is.
+    func testRecordsFnPressedAndReleasedOnItsOwn() {
+        var recorder = makeRecorder()
+
+        XCTAssertEqual(recorder.flagsChanged(keyCode: 63, modifiers: [.function]), .pending)
+        XCTAssertEqual(recorder.flagsChanged(keyCode: 63, modifiers: []),
+                       .recorded(ListeningHotkey(keyCode: 63, character: "", modifiers: [.function])))
+    }
+
+    func testFnHeldWithAnotherModifierIsNotFnOnItsOwn() {
+        var recorder = makeRecorder()
+
+        XCTAssertEqual(recorder.flagsChanged(keyCode: 63, modifiers: [.function]), .pending)
+        XCTAssertEqual(recorder.flagsChanged(keyCode: 59, modifiers: [.function, .control]), .pending)
+        XCTAssertEqual(recorder.flagsChanged(keyCode: 63, modifiers: [.control]), .pending)
+        XCTAssertEqual(recorder.flagsChanged(keyCode: 59, modifiers: []), .pending)
+    }
 }

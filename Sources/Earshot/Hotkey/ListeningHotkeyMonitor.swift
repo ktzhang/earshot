@@ -154,7 +154,8 @@ final class ListeningHotkeyMonitor {
         guard !isSuspended, let hotkey else { return pass }
 
         let keyCode = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
-        let modifiers = ListeningHotkey.normalized(NSEvent.ModifierFlags(rawValue: UInt(event.flags.rawValue)))
+        let flags = NSEvent.ModifierFlags(rawValue: UInt(event.flags.rawValue))
+        let modifiers = ListeningHotkey.normalized(flags)
 
         switch type {
         case .keyDown, .keyUp:
@@ -187,7 +188,9 @@ final class ListeningHotkeyMonitor {
         case .flagsChanged:
             guard hotkey.isModifierOnly, keyCode == hotkey.keyCode else { return pass }
 
-            let isDown = modifiers == hotkey.modifiers
+            // fn-aware, which `modifiers` is not: fn going down is nothing but
+            // the function bit on its own key.
+            let isDown = ListeningHotkey.modifiers(of: flags, forKey: keyCode) == hotkey.modifiers
             if isDown, !isPressed {
                 isPressed = true
                 onPress?()

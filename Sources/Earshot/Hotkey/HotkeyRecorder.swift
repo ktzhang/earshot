@@ -60,7 +60,9 @@ struct HotkeyRecorder {
     /// A modifier is a hotkey only once it is let go of. Until then it could
     /// as easily be the first half of ⌃⌥D, so holding one waits to see.
     mutating func flagsChanged(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> Outcome {
-        let modifiers = ListeningHotkey.normalized(modifiers)
+        // fn-aware: on fn's own key the function bit is fn going down, and the
+        // rule below then records it like any other single modifier.
+        let modifiers = ListeningHotkey.modifiers(of: modifiers, forKey: keyCode)
 
         if modifiers.isEmpty {
             guard let held, held.keyCode == keyCode else {

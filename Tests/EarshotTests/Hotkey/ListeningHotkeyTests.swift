@@ -79,4 +79,25 @@ final class ListeningHotkeyTests: XCTestCase {
 
         XCTAssertEqual(ListeningHotkey.normalized(noisy), [.control, .option])
     }
+
+    // MARK: - fn
+
+    private let fn = ListeningHotkey(keyCode: ListeningHotkey.functionKeyCode, character: "", modifiers: [.function])
+
+    /// fn types nothing and has no symbol of its own in a shortcut.
+    func testShowsFnAsFn() {
+        XCTAssertTrue(fn.isModifierOnly)
+        XCTAssertEqual(fn.displayString, "fn")
+    }
+
+    func testFnSurvivesStorage() {
+        XCTAssertEqual(ListeningHotkey(stored: fn.stored), fn)
+    }
+
+    /// Only fn's own key keeps the function bit: an arrow key carries the
+    /// same bit, and ⌃→ has to compare equal however it was pressed.
+    func testTheFunctionBitCountsOnlyOnFnsOwnKey() {
+        XCTAssertEqual(ListeningHotkey.modifiers(of: [.control, .function], forKey: 123), [.control])
+        XCTAssertEqual(ListeningHotkey.modifiers(of: [.function], forKey: ListeningHotkey.functionKeyCode), [.function])
+    }
 }
