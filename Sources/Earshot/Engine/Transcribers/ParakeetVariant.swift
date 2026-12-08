@@ -54,3 +54,38 @@ enum ParakeetVariant: CaseIterable {
     /// otherwise silently re-download into a directory nothing reads.
     var variant: String { repo.folderName }
 }
+
+// MARK: - On disk
+
+extension ParakeetVariant {
+    /// Whether `folder` holds the whole model: four compiled bundles plus a
+    /// vocabulary fetched separately, asked of FluidAudio rather than guessed
+    /// at — "contains something compiled" would call it finished as soon as the
+    /// first bundle landed.
+    func isComplete(at folder: URL) -> Bool {
+        AsrModels.modelsExist(at: folder, version: version, encoderPrecision: Self.encoderPrecision)
+    }
+
+    /// Fetch the model into `base`, reporting progress from 0 to 1.
+    func download(to base: URL, report: @escaping @Sendable (Double) -> Void) async throws {
+        // `AsrModels.download(to:)` writes to the *parent* of what it is given,
+        // under the repository's own folder name, so the directory passed has
+        // to already end in that name for what was asked for and what arrives
+        // to be the same place.
+        let target = base.appendingPathComponent(variant)
+        // Four models and a vocabulary are fetched in turn, each sweeping its
+        // own 0 to 1, so the raw fractions would drive the row's progress
+        // backwards four times. The encoder is the great majority of the
+        // download, which makes the highest fraction seen a close enough
+        // approximation without a table of weights that would go stale.
+        let furthest = HighWaterMark()
+        _ = try await AsrModels.download(
+            to: target,
+            version: version,
+            encoderPrecision: Self.encoderPrecision,
+            progressHandler: { progress in
+                report(furthest.advance(to: progress.fractionCompleted))
+            }
+        )
+    }
+}

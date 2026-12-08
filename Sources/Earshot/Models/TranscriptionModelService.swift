@@ -1,4 +1,3 @@
-import FluidAudio
 import Foundation
 import WhisperKit
 
@@ -123,11 +122,10 @@ final class TranscriptionModelService: ObservableObject {
     /// Whether a model is completely downloaded — which is what tells a
     /// finished download from the directory a cancelled one left behind.
     ///
-    /// Parakeet is asked rather than guessed at: a model is four compiled
-    /// bundles plus a vocabulary fetched separately, so "contains something
-    /// compiled" would call it finished as soon as the first bundle landed, and
-    /// `discardPartial` would then refuse to clean up a folder that looks like a
-    /// model and cannot load.
+    /// A model of several files is asked of its engine rather than guessed at:
+    /// "contains something compiled" would call it finished as soon as the
+    /// first file landed, and `discardPartial` would then refuse to clean up a
+    /// folder that looks like a model and cannot load.
     private func hasFiles(for model: TranscriptionModel) -> Bool {
         let folder = folder(for: model)
         switch model.engine {
@@ -137,12 +135,7 @@ final class TranscriptionModelService: ObservableObject {
             }
             return contents.contains { $0.hasSuffix(".mlmodelc") }
         case .parakeet:
-            guard let variant = ParakeetVariant(model: model) else { return false }
-            return AsrModels.modelsExist(
-                at: folder,
-                version: variant.version,
-                encoderPrecision: ParakeetVariant.encoderPrecision
-            )
+            return ParakeetVariant(model: model)?.isComplete(at: folder) ?? false
         }
     }
 
@@ -346,43 +339,8 @@ final class TranscriptionModelService: ObservableObject {
                 guard let variant = ParakeetVariant(model: model) else {
                     throw EngineError.modelInvalid("Unknown Parakeet model \(model.variant)")
                 }
-                // `AsrModels.download(to:)` writes to the *parent* of what it is
-                // given, under the repository's own folder name, so the
-                // directory passed has to already end in that name for what was
-                // asked for and what arrives to be the same place.
-                let target = destination.appendingPathComponent(variant.variant)
-                // Four models and a vocabulary are fetched in turn, each
-                // sweeping its own 0 to 1, so the raw fractions would drive the
-                // row's progress backwards four times. The encoder is the great
-                // majority of the download, which makes the highest fraction
-                // seen a close enough approximation without a table of weights
-                // that would go stale.
-                let furthest = HighWaterMark()
-                _ = try await AsrModels.download(
-                    to: target,
-                    version: variant.version,
-                    encoderPrecision: ParakeetVariant.encoderPrecision,
-                    progressHandler: { progress in
-                        report(furthest.advance(to: progress.fractionCompleted))
-                    }
-                )
+                try await variant.download(to: destination, report: report)
             }
         }
-    }
-}
-
-/// A progress fraction that only ever goes up.
-///
-/// A download made of several files reports each one's own 0 to 1; a row that
-/// followed those literally would run backwards once per file.
-private final class HighWaterMark: @unchecked Sendable {
-    private let lock = NSLock()
-    private var highest: Double = 0
-
-    func advance(to fraction: Double) -> Double {
-        lock.lock()
-        defer { lock.unlock() }
-        highest = max(highest, fraction)
-        return highest
     }
 }
