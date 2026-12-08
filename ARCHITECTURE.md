@@ -149,6 +149,14 @@ behaviour — a spec has one obvious place to land.
 | `CompiledModelBundle.swift` | Whether a compiled Core ML bundle holds everything it needs to load |
 | `HighWaterMark.swift` | A download fraction that only goes up |
 
+### `Dictionary/`
+
+| File | Role |
+|---|---|
+| `DictionaryEntry.swift` | One **When I say → Write** entry, and merging an import into the list |
+| `PersonalDictionary.swift` | Applying the entries to a transcription: matching runs of words by their letters, and what is written |
+| `WisprFlowDictionary.swift` | Reading Wispr Flow's dictionary for the import — read-only and `immutable`, so its live WAL database is never locked |
+
 ### `OutputMute/`
 
 | File | Role |
@@ -221,6 +229,7 @@ behaviour — a spec has one obvious place to land.
 | `TextInjector.swift` | Pastes transcribed text via pasteboard + simulated Cmd+V, restores previous clipboard |
 | `InsertionSpacing.swift` | Whether the insertion is separated from what it lands next to, and by which side |
 | `InsertionCasing.swift` | Whether the front of the insertion is cased to suit the sentence it joins |
+| `Words.swift` | A transcription's words as ranges into it, for the rules that cut text around them |
 | `SubmitCommand.swift` | Whether an utterance ends with the command phrase, set apart from it, and what is left to paste before Return |
 | `CaretContext.swift` | What the two insertion rules are given: the text before the caret and the character after it |
 | `FocusedField.swift` | What surrounds the caret in the focused application, read over the Accessibility API |
@@ -338,6 +347,7 @@ All settings live in `AppSettings.shared`, backed by `UserDefaults` and publishe
 | Listening mode | `listeningMode` | always-on | Whether that combination toggles listening or is held for the length of an utterance |
 | Pause before inserting | `pauseBeforeInserting` | 1.5 s | How much trailing quiet ends a batch, from 0.3 s to 2 s in tenths |
 | Press Return when you say the command | `submitCommandEnabled`, `submitPhrase` | off, `send` | Whether the phrase at the end of an utterance, set apart from it, presses Return after the paste |
+| Dictionary | `dictionaryEntries` | empty | The user's **When I say → Write** entries, applied to every transcription |
 | Mute sound while you talk | `muteOutputWhileTalking` | off | Whether other apps are silenced from when speech starts until the text is pasted |
 
 The engine takes its language set, cancel word and model when it starts, so changing any of them restarts it — and the model change reloads the weights with it. The annotation, translation and pause settings do not: the first two are read per batch and the pause per chunk, so they apply live. `AppDelegate` observes both and calls `scheduleRestart()`, which debounces for 1 second — so toggling several languages in a row produces a single restart rather than one per toggle. Whisper stays loaded across a restart: neither setting affects the model, and reloading it would turn a settings toggle into a multi-second stall. The overlay, launch and listening mode settings apply live and never restart the engine — the mode decides who starts and ends a session, not what a session does.
