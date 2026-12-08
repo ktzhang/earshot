@@ -48,6 +48,12 @@ mid-sentence]
 
 [the utterance opens with a number, which carries no case at all]
 
+## FillersEn
+
+So, um, I think we should, uh, we should leave at noon.
+
+[filler words a clean transcript leaves out; the restarted "we should" is kept]
+
 ## DzienDobryPl
 
 Dzień dobry.

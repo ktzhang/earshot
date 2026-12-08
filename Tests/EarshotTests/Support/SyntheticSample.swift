@@ -11,6 +11,7 @@ enum SyntheticSample: String, CaseIterable {
     case sentenceEn = "SentenceEn"
     case paragraphEn = "ParagraphEn"
     case monologueEn = "MonologueEn"
+    case fillersEn = "FillersEn"
     case dzienDobryPl = "DzienDobryPl"
     case sentencePl = "SentencePl"
     case paragraphPl = "ParagraphPl"

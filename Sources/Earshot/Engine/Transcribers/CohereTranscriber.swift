@@ -30,8 +30,9 @@ actor CohereTranscriber: Transcribing {
     ///
     /// `loadModels` only reads the folder — a missing file is an error here,
     /// never a download. Compiling for the Neural Engine happens inside it,
-    /// about 17 s the first time after a download and a fraction of a second
-    /// after that, so the first transcription costs no more than any other.
+    /// about 17 s the first time a new build loads the model and a fraction of
+    /// a second after that, so the first transcription costs no more than any
+    /// other.
     func load() async throws {
         guard models == nil else { return }
 
