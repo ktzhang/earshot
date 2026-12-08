@@ -7,6 +7,7 @@ import SwiftUI
 /// the transcription settings, and sits at the height a pane may grow to.
 struct DictationSettingsView: View {
     @ObservedObject private var settings = AppSettings.shared
+    @State private var showingPunctuation = false
 
     var body: some View {
         Form {
@@ -50,6 +51,22 @@ struct DictationSettingsView: View {
                 }
             } header: {
                 Text("While You Talk")
+            }
+
+            Section {
+                VStack(alignment: .leading, spacing: 4) {
+                    Toggle("Say punctuation aloud", isOn: $settings.spokenPunctuationEnabled)
+                    Text("Say \u{201C}comma\u{201D}, \u{201C}period\u{201D}, \u{201C}question mark\u{201D} and more to write the symbol: \u{201C}is that right question mark\u{201D} becomes \u{201C}is that right?\u{201D}")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Supported Punctuation\u{2026}") { showingPunctuation = true }
+                        .popover(isPresented: $showingPunctuation, arrowEdge: .bottom) {
+                            PunctuationList()
+                        }
+                }
+            } header: {
+                Text("Punctuation")
             }
         }
         .formStyle(.grouped)

@@ -189,6 +189,7 @@ Settings is split into five panes.
 
 **Dictation**
 
+- **Say punctuation aloud** (on): say "comma", "period", "question mark", "exclamation mark", "colon", "semicolon", "ellipsis", "hyphen", "dash", "open/close parenthesis" or "open/close quote" and the mark is written, set against the right words: "is that right question mark" becomes "is that right?". **Supported Punctuation…** lists every way of saying each. Say "literal" first to write the word itself, and a command word after "a" or "the" is left alone. English only.
 - **Pause before inserting**: how long you stay quiet before what you said is pasted, from 0.3 to 2 seconds (1.5 by default). Shorter pastes sooner; a breath mid-sentence can then split it in two.
 - **Press Return when you say the command** (off by default; command **send**): say the command at the end of what you dictate, after a short pause or as its own sentence ("…this PR. Send."), and the rest is pasted, then Return pressed to send it. Run into a sentence ("ready to send"), it's just a word. The command can be any word or phrase.
 - **Mute sound while you talk**: silence every other app from the moment you start talking until your words are pasted (off by default). It works on any output device and never touches your volume; macOS asks once for System Audio Recording permission when you turn it on. On speakers, loud sound the microphone hears can count as talking.

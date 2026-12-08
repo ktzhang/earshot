@@ -23,6 +23,15 @@ final class SettingsTests: EarshotTestCase {
         XCTAssertFalse(settings.submitCommandEnabled, "sending messages by voice is the user's to turn on")
         XCTAssertEqual(settings.submitPhrase, "send")
         XCTAssertTrue(settings.dictionaryEntries.isEmpty)
+        XCTAssertTrue(settings.spokenPunctuationEnabled, "spoken punctuation is on from the start, at the user's choice")
+    }
+
+    func testSpokenPunctuationRoundTripsWhenTurnedOff() {
+        let defaults = makeDefaults()
+        AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).spokenPunctuationEnabled = false
+
+        XCTAssertFalse(AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).spokenPunctuationEnabled,
+                       "a stored false is not a missing key")
     }
 
     func testTheDictionaryRoundTrips() {

@@ -26,6 +26,7 @@ final class AppSettings: ObservableObject {
     private let submitCommandEnabledKey = "submitCommandEnabled"
     private let submitPhraseKey = "submitPhrase"
     private let dictionaryEntriesKey = "dictionaryEntries"
+    private let spokenPunctuationKey = "spokenPunctuationEnabled"
 
     /// The phrase a fresh install listens for to press Return.
     static let defaultSubmitPhrase = "send"
@@ -207,6 +208,17 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    /// Whether saying "question mark", "comma" and the rest writes the mark
+    /// itself — `Specs/SpokenPunctuation.md`.
+    ///
+    /// On by default, at the user's choice. Applies live, read on every
+    /// transcription.
+    @Published var spokenPunctuationEnabled: Bool {
+        didSet {
+            defaults.set(spokenPunctuationEnabled, forKey: spokenPunctuationKey)
+        }
+    }
+
     var selectedLanguages: [RecognitionLanguage] {
         RecognitionLanguage.all.filter { selectedLanguageCodes.contains($0.code) }
     }
@@ -260,6 +272,7 @@ final class AppSettings: ObservableObject {
         matchSentenceCase = defaults.object(forKey: matchSentenceCaseKey) as? Bool ?? true
         submitCommandEnabled = defaults.bool(forKey: submitCommandEnabledKey)
         submitPhrase = defaults.string(forKey: submitPhraseKey) ?? Self.defaultSubmitPhrase
+        spokenPunctuationEnabled = defaults.object(forKey: spokenPunctuationKey) as? Bool ?? true
         dictionaryEntries = defaults.data(forKey: dictionaryEntriesKey)
             .flatMap { try? JSONDecoder().decode([DictionaryEntry].self, from: $0) } ?? []
         translateUnsupported = defaults.bool(forKey: translateUnsupportedKey)

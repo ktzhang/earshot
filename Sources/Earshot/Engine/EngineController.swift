@@ -178,7 +178,12 @@ final class EngineController {
             let filter = AnnotationFilter(stripsParentheses: settings.stripAnnotations)
             // The user's dictionary next, before the command is looked for, so a
             // replacement can end in it: "my email address, send".
-            let spoken = PersonalDictionary(entries: settings.dictionaryEntries).apply(to: filter.filter(text))
+            // Spoken punctuation before it, so a snippet that happens to hold the
+            // word "period" is never altered; and before the command, so
+            // "…this PR period send" leaves a full stop for it to follow.
+            let filtered = filter.filter(text)
+            let punctuated = settings.spokenPunctuationEnabled ? SpokenPunctuation.apply(to: filtered) : filtered
+            let spoken = PersonalDictionary(entries: settings.dictionaryEntries).apply(to: punctuated)
             // The spoken command comes off the end, what is left is pasted, and
             // Return follows it. Read per transcription, like the filter, so a
             // new phrase applies to the next utterance.
