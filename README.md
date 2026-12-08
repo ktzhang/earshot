@@ -7,11 +7,6 @@ works in the background, with no shortcuts or hotkeys to remember. Once you laun
 it just keeps transcribing anytime it hears you say something, and you can pause it at
 any time.
 
-Earshot began as a copy of [Overhear](https://github.com/rafalcymerys/overhear) by
-Rafal Cymerys, imported at its commit `ab4b4bf` under the MIT license, and has
-diverged since. It is its own app — its own name, bundle identifier and settings —
-so it can sit beside an installed Overhear without the two sharing permissions.
-
 Speech recognition runs locally. Transcription runs on the Neural Engine through
 CoreML, with a choice of two engines — [WhisperKit](https://github.com/argmaxinc/WhisperKit)
 for Whisper, and [FluidAudio](https://github.com/FluidInference/FluidAudio) for NVIDIA's
