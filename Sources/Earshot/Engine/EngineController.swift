@@ -138,6 +138,11 @@ final class EngineController {
         Task { await engine?.finish() }
     }
 
+    /// Throw away the utterance being heard or transcribed — what Esc does.
+    func cancelUtterance() {
+        Task { await engine?.cancelUtterance() }
+    }
+
     func stop() {
         appState.status = .stopped
         appState.errorMessage = nil

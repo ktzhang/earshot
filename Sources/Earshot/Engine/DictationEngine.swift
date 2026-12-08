@@ -53,6 +53,18 @@ actor DictationEngine {
     /// nothing happened.
     private var recordingGeneration = 0
 
+    /// Where the batch in progress is, for `cancelUtterance()`: Esc means the
+    /// utterance being heard or transcribed, and there is none while the
+    /// engine is still waiting for speech.
+    private enum Phase {
+        case waiting, hearing, transcribing
+    }
+    private var phase = Phase.waiting
+
+    /// Esc was pressed over the batch in progress. Checked on every chunk and
+    /// once its transcription returns; cleared as each batch begins.
+    private var cancelRequested = false
+
     private var resume: ResumeIntent
 
     /// Whether speech in an unselected language should be translated to
@@ -130,6 +142,17 @@ actor DictationEngine {
     /// **Pause before inserting**, from the next pause on — no restart.
     func setSilenceDuration(_ duration: Double) {
         silenceDuration = BatchRules.validSilenceDuration(duration)
+    }
+
+    /// Throw away the utterance being heard or transcribed — what Esc does.
+    /// `Specs/Cancelling.md`.
+    ///
+    /// Asked while the engine is still waiting for speech there is nothing to
+    /// throw away, and keeping the request would cancel the next utterance
+    /// before it was spoken, so it is ignored.
+    func cancelUtterance() {
+        guard isDictating, phase != .waiting else { return }
+        cancelRequested = true
     }
 
     func deactivate() {
@@ -242,10 +265,13 @@ actor DictationEngine {
     /// Record one batch and transcribe it, or return having emitted why not.
     private func dictateOneBatch() async {
         emit(.ready)
+        phase = .waiting
+        cancelRequested = false
 
         guard let audio = await recordBatch() else { return }
 
         emit(.transcribing)
+        phase = .transcribing
         let result: Transcription
         do {
             result = try await transcriber.transcribe(
@@ -269,6 +295,15 @@ actor DictationEngine {
 
         consecutiveFailures = 0
 
+        // Esc while the model ran: the result is the utterance it threw away.
+        // The audio that arrived meanwhile stays queued — it may already be
+        // the start of what the user says next.
+        if cancelRequested {
+            cancelRequested = false
+            emit(.cancelled)
+            return
+        }
+
         if let language = result.language {
             emit(.languageDetected(language))
         }
@@ -285,7 +320,7 @@ actor DictationEngine {
     /// Returns audio only if the batch actually finished — on trailing silence
     /// or the duration cap. A batch still being recorded when dictation stops
     /// is dropped: the user asked to stop, so nothing more should reach their
-    /// document.
+    /// document. Esc drops one the same way.
     private func recordBatch() async -> [Float]? {
         let generation = recordingGeneration
         var utterance = Utterance()
@@ -306,8 +341,17 @@ actor DictationEngine {
                 break
             }
 
+            if cancelRequested {
+                cancelRequested = false
+                queue.removeAll()
+                emit(.cancelled)
+                return nil
+            }
+
             switch utterance.add(chunk, pause: silenceDuration) {
-            case .speechStarted: emit(.speechStart)
+            case .speechStarted:
+                phase = .hearing
+                emit(.speechStart)
             case .ended: completed = true
             case .recording: break
             }

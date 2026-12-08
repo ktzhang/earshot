@@ -92,6 +92,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         listening = ListeningController(engine: engine, appState: appState)
         listening.start()
 
+        // Esc throws away an utterance only while there is one: from speech
+        // starting until it is pasted. `Specs/Cancelling.md`.
+        CancelKeyMonitor.shared.isUtteranceInFlight = { [appState] in
+            appState.status == .listening || appState.status == .transcribing
+        }
+        CancelKeyMonitor.shared.onCancel = { [weak self] in self?.engine.cancelUtterance() }
+
         setup = SetupCoordinator(permissions: permissions)
         setupMarkObservation = setup.$isComplete
             .sink { [weak self] isComplete in
@@ -145,10 +152,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hasStartedEngine = true
         engine.start()
 
-        // The tap needs Accessibility, which setup is what asks for. On the
+        // The taps need Accessibility, which setup is what asks for. On the
         // launch that grants it there was none to build one with, so this is
-        // where a stored hotkey starts working rather than after a relaunch.
+        // where a stored hotkey and Esc start working rather than after a
+        // relaunch.
         listening.registerHotkey()
+        CancelKeyMonitor.shared.start()
 
         if AppSettings.shared.dictateOnLaunch {
             listening.listenWhenIdle()
