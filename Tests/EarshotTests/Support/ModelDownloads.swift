@@ -31,8 +31,23 @@ enum FakeModelDownload {
 
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         for part in parts {
-            try? Data(repeating: 7, count: 4096).write(to: folder.appendingPathComponent(part))
+            let url = folder.appendingPathComponent(part)
+            if model.engine == .parakeet, part.hasSuffix(".mlmodelc") {
+                writeCompiledBundle(at: url)
+            } else {
+                try? Data(repeating: 7, count: 4096).write(to: url)
+            }
         }
+    }
+
+    /// The least FluidAudio counts as a complete compiled model: a directory
+    /// holding `coremldata.bin` and a `model.mil` that ends with the brace
+    /// closing its program. A file standing in for the bundle reads to it as a
+    /// download that stopped part way.
+    private static func writeCompiledBundle(at url: URL) {
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        try? Data(repeating: 7, count: 4096).write(to: url.appendingPathComponent("coremldata.bin"))
+        try? Data("program(1.0)\n{\n}\n".utf8).write(to: url.appendingPathComponent("model.mil"))
     }
 }
 

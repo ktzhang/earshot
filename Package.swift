@@ -14,7 +14,7 @@ let package = Package(
         .package(path: "Vendor/onnxruntime"),
         // Pinned to a minor: on a 0.x package `from:` admits every minor, and
         // FluidAudio's minors move files and change its dependency graph.
-        .package(url: "https://github.com/FluidInference/FluidAudio.git", .upToNextMinor(from: "0.15.6")),
+        .package(url: "https://github.com/FluidInference/FluidAudio.git", .upToNextMinor(from: "0.18.5")),
     ],
     targets: [
         .executableTarget(
