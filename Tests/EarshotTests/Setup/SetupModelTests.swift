@@ -33,7 +33,7 @@ final class SetupModelTests: EarshotTestCase {
         let harness = makeHarness()
 
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.whisperBase)
 
         XCTAssertTrue(harness.models.isDownloaded(ModelCatalog.whisperBase))
         XCTAssertEqual(harness.settings.activeModelID, ModelCatalog.whisperBase.id)
@@ -46,7 +46,7 @@ final class SetupModelTests: EarshotTestCase {
 
         harness.setup.chosenModelID = ModelCatalog.whisperSmall.id
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperSmall)
+        await settleSetup(harness, ModelCatalog.whisperSmall)
 
         XCTAssertTrue(harness.models.isDownloaded(ModelCatalog.whisperSmall))
         XCTAssertFalse(harness.models.isDownloaded(ModelCatalog.whisperBase))
@@ -109,7 +109,7 @@ final class SetupModelTests: EarshotTestCase {
         })
 
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.whisperBase)
 
         XCTAssertNotNil(harness.setup.failure)
         XCTAssertTrue(harness.setup.isBusy(.model))
@@ -125,7 +125,7 @@ final class SetupModelTests: EarshotTestCase {
         })
 
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.whisperBase)
         XCTAssertFalse(harness.setup.canChooseModel)
 
         harness.setup.chooseAnotherModel()
@@ -143,7 +143,7 @@ final class SetupModelTests: EarshotTestCase {
 
         harness.setup.chosenModelID = ModelCatalog.whisperSmall.id
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperSmall)
+        await settleSetup(harness, ModelCatalog.whisperSmall)
         harness.grantBothPermissions()
         XCTAssertTrue(harness.setup.isComplete)
 
@@ -183,7 +183,7 @@ final class SetupModelTests: EarshotTestCase {
         harness.models.startDownload(ModelCatalog.whisperSmall)
         await settle(harness.models, ModelCatalog.whisperSmall)
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.whisperBase)
         harness.grantBothPermissions()
         XCTAssertTrue(harness.setup.isComplete)
 

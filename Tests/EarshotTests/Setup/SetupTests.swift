@@ -61,7 +61,7 @@ final class SetupTests: EarshotTestCase {
         let harness = makeHarness()
 
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.whisperBase)
 
         XCTAssertFalse(harness.setup.isExpanded(.model), "a finished card folds away")
         XCTAssertEqual(harness.setup.firstNeedingAttention, .permission(.microphone))
@@ -113,7 +113,7 @@ final class SetupTests: EarshotTestCase {
         let harness = makeHarness()
         harness.grant(.microphone)
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.whisperBase)
 
         for requirement in [SetupRequirement.model, .wakeWords, .permission(.microphone)] {
             XCTAssertTrue(harness.setup.isSatisfied(requirement), "\(requirement.id) should be settled")
@@ -131,7 +131,7 @@ final class SetupTests: EarshotTestCase {
         let harness = makeHarness()
 
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.whisperBase)
         XCTAssertFalse(harness.setup.isComplete, "the model alone is not enough")
 
         harness.grant(.microphone)
@@ -154,7 +154,7 @@ final class SetupTests: EarshotTestCase {
         let harness = makeHarness()
 
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperBase)
+        await settleSetup(harness, ModelCatalog.whisperBase)
         harness.grantBothPermissions()
         XCTAssertTrue(harness.setup.isComplete)
 
@@ -194,7 +194,7 @@ final class SetupTests: EarshotTestCase {
 
         harness.setup.chosenModelID = ModelCatalog.whisperSmall.id
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperSmall)
+        await settleSetup(harness, ModelCatalog.whisperSmall)
         await waitUntil("the deferred read") { readBack.value.contains { $0.hasPrefix("deferred:") } }
 
         XCTAssertTrue(readBack.value.contains("immediate:" + ModelCatalog.whisperBase.id),
@@ -240,7 +240,7 @@ final class SetupDiscardTests: EarshotTestCase {
         let harness = makeSetup(system: FakePermissionSystem())
         harness.grantBothPermissions()
         harness.setup.download()
-        await settle(harness.models, harness.settings.activeModel)
+        await settleSetup(harness, harness.settings.activeModel)
         await waitUntil("setup finishes") { harness.setup.isComplete }
 
         harness.setup.discardModels()
@@ -257,7 +257,7 @@ final class SetupDiscardTests: EarshotTestCase {
     func testDiscardingTakesTheActiveModelThatRemoveWouldRefuse() async {
         let harness = makeSetup(system: FakePermissionSystem())
         harness.setup.download()
-        await settle(harness.models, harness.settings.activeModel)
+        await settleSetup(harness, harness.settings.activeModel)
         let active = harness.settings.activeModel
 
         XCTAssertFalse(harness.models.remove(active), "removing the active model is refused")
@@ -271,7 +271,7 @@ final class SetupDiscardTests: EarshotTestCase {
     func testTheModelThatWasActiveIsStillTheOneOffered() async {
         let harness = makeSetup(system: FakePermissionSystem(), activeModelID: ModelCatalog.whisperSmall.id)
         harness.setup.download()
-        await settle(harness.models, ModelCatalog.whisperSmall)
+        await settleSetup(harness, ModelCatalog.whisperSmall)
 
         harness.setup.discardModels()
 

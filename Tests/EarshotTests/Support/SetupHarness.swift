@@ -100,6 +100,19 @@ struct SetupHarness {
 }
 
 extension EarshotTestCase {
+    /// Wait for a download setup started to finish, and for what setup does
+    /// once it has. Activating the model is a step of its own, taken a moment
+    /// after the service stops reporting the download, so a test that checks
+    /// right after `settle` races it — and loses on a slow machine.
+    @MainActor
+    func settleSetup(_ harness: SetupHarness, _ model: TranscriptionModel) async {
+        await settle(harness.models, model)
+        guard harness.models.isDownloaded(model) else { return }
+        await waitUntil("setup activates \(model.displayName)") {
+            harness.settings.activeModelID == model.id
+        }
+    }
+
     /// - Parameters:
     ///   - activeModelID: what the last run left active, for the cases that
     ///     come back to setup with a model already chosen.
