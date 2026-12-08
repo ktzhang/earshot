@@ -29,8 +29,8 @@ struct SubmitCommand: Equatable {
 
     func apply(to text: String) -> Result {
         let unchanged = Result(text: text, pressesReturn: false)
-        let wanted = Self.words(in: phrase).map { phrase[$0].lowercased() }
-        let said = Self.words(in: text)
+        let wanted = Words.ranges(in: phrase).map { phrase[$0].lowercased() }
+        let said = Words.ranges(in: text)
         guard !wanted.isEmpty, said.count >= wanted.count else { return unchanged }
 
         let ending = said.suffix(wanted.count)
@@ -45,23 +45,5 @@ struct SubmitCommand: Equatable {
             before = before.trimmingCharacters(in: .whitespacesAndNewlines)
         }
         return Result(text: before, pressesReturn: true)
-    }
-
-    /// The words of `text` — letters, digits and apostrophes — as ranges, so
-    /// what precedes the phrase can be cut at the start of its first word.
-    private static func words(in text: String) -> [Range<String.Index>] {
-        var ranges: [Range<String.Index>] = []
-        var start: String.Index?
-        for index in text.indices {
-            let character = text[index]
-            if character.isLetter || character.isNumber || character == "'" || character == "’" {
-                if start == nil { start = index }
-            } else if let open = start {
-                ranges.append(open..<index)
-                start = nil
-            }
-        }
-        if let open = start { ranges.append(open..<text.endIndex) }
-        return ranges
     }
 }
