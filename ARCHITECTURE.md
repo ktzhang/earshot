@@ -149,6 +149,13 @@ behaviour — a spec has one obvious place to land.
 | `CompiledModelBundle.swift` | Whether a compiled Core ML bundle holds everything it needs to load |
 | `HighWaterMark.swift` | A download fraction that only goes up |
 
+### `Punctuation/`
+
+| File | Role |
+|---|---|
+| `SpokenMark.swift` | The table of what can be said, what each writes, and how it sits against the words around it — also the list in Settings |
+| `SpokenPunctuation.swift` | Converting what was said: finding the commands, absorbing the model's own punctuation beside them, and setting each mark against its words |
+
 ### `Dictionary/`
 
 | File | Role |
@@ -207,6 +214,7 @@ behaviour — a spec has one obvious place to land.
 | `SettingsWindow.swift` | The window and its toolbar of panes |
 | `GeneralSettingsView.swift` | The General pane |
 | `DictationSettingsView.swift` | The Dictation pane: what happens around an utterance, starting with muting other apps |
+| `PunctuationList.swift` | The popover listing every mark that can be said, read from the same table the converter uses |
 | `HotkeyRecorderRow.swift` | The **Listening hotkey** row and the recording it drives |
 | `HotWordSettingsView.swift` | The Hot Words pane |
 | `TranscriptionSettingsView.swift` | The Transcription pane: active model, its languages, translation |
@@ -347,6 +355,7 @@ All settings live in `AppSettings.shared`, backed by `UserDefaults` and publishe
 | Listening mode | `listeningMode` | always-on | Whether that combination toggles listening or is held for the length of an utterance |
 | Pause before inserting | `pauseBeforeInserting` | 1.5 s | How much trailing quiet ends a batch, from 0.3 s to 2 s in tenths |
 | Press Return when you say the command | `submitCommandEnabled`, `submitPhrase` | off, `send` | Whether the phrase at the end of an utterance, set apart from it, presses Return after the paste |
+| Say punctuation aloud | `spokenPunctuationEnabled` | on | Whether saying a mark of punctuation writes it |
 | Dictionary | `dictionaryEntries` | empty | The user's **When I say → Write** entries, applied to every transcription |
 | Mute sound while you talk | `muteOutputWhileTalking` | off | Whether other apps are silenced from when speech starts until the text is pasted |
 
@@ -381,6 +390,16 @@ The mode is not one of the settings the engine is built from, so changing it rel
 The pane groups the three settings this depends on under a **Listening Mode** heading, in the order they depend on each other: the mode, then the combination it gives meaning to, then the launch toggle only one mode can honour.
 
 In hold to talk the menu offers no toggle at all — an item that started dictation from the mouse would leave nothing to release — so `MenuBarAction` grows two cases for that line: `holdToTalk`, which names the combination and cannot be clicked, and `setHotkey`, which is what the line says when nothing is recorded and is the one line in this mode that leads somewhere.
+
+## Spoken Punctuation
+
+`SpokenPunctuation` rewrites a transcription before it is pasted: the words "question mark" become `?`. It has to, because neither Cohere nor Parakeet writes the symbol — both write the words, and often punctuation of their own beside them, as though a command were the start of a sentence ("Hello, comma, how are you? Question mark."). So each command takes the model's punctuation beside it with it, except after a closing bracket or quote, where that punctuation is the sentence ending there and stays.
+
+A command is matched as a whole word or words — "question mark", "dot dot dot", the hyphen in "semi-colon" allowed — never inside another, and never after "a", "the", "my" or the like, which cannot end a clause: "a comma splice" is not a command. "literal" before one writes the word. Nothing in the text separates "billing period" from a command, so it converts; that is a known limit.
+
+The work is done as edits to the original string, not by rebuilding it, so everything not touched comes back byte for byte. Each mark records how it sits — against the word before, against the word after, joining or spaced — and the space between two touching marks belongs to the second. A full stop, question mark or exclamation mark capitalises the word after it. The list in Settings and the converter read the one table, `SpokenMark.all`, so the list cannot promise what does not work; the ellipsis is `...` and quotes are curly because `InsertionSpacing` attaches `.` but not `…`, and cannot tell a straight `"` that opens from one that closes.
+
+It runs after the annotation filter and before the dictionary and the send command: before the dictionary, so a snippet holding the word "period" is not altered; before the command, so "…this PR period send" has the full stop that sets "send" apart.
 
 ## Muting While Talking
 

@@ -77,6 +77,9 @@ Assert: the pane offers **Pause before inserting**, **Press Return when you say
 the command** with its **Command** field, and **Mute sound while you talk**
 under a **While You Talk** heading, in that order, each with its explanation
 inside the same group box.
+Assert: a **Punctuation** group below it holds **Say punctuation aloud**, on
+from the start, with its explanation and a **Supported Punctuation…** button
+that opens the list of what can be said — `Specs/SpokenPunctuation.md`.
 Assert: **Pause before inserting** is a slider from 0.3 to 2 seconds in tenths,
 with its value shown beside its name, at 1.5 on a fresh install; what it does
 is specified in `Specs/Dictation.md`.
