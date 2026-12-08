@@ -121,15 +121,20 @@ final class SettingsWindowTests: XCTestCase {
 
     // MARK: - Sizing
 
-    /// Panes are as tall as their content, so the window has no dead space.
+    /// Panes are as tall as their content, so the window has no dead space —
+    /// up to their cap. The model catalogue is the one pane that outgrows it, as
+    /// engines and models are added, and it scrolls instead.
     func testPanesSizeToTheirContent() {
         for tab in SettingsTab.allCases {
             let view = tab.makeContentView()
             let size = tab.contentSize(of: view)
             XCTAssertEqual(size.width, SettingsTab.width)
             XCTAssertGreaterThan(size.height, 0)
-            XCTAssertLessThan(size.height, tab.maximumHeight,
-                              "\(tab.title) fits its content and should not be capped")
+            XCTAssertLessThanOrEqual(size.height, tab.maximumHeight)
+            if tab != .transcription {
+                XCTAssertLessThan(size.height, tab.maximumHeight,
+                                  "\(tab.title) fits its content and should not be capped")
+            }
         }
     }
 
@@ -137,11 +142,12 @@ final class SettingsWindowTests: XCTestCase {
         tab.contentSize(of: tab.makeContentView()).height
     }
 
-    /// A pane whose content fits must not scroll at all. Measured where the
-    /// user finds it — in the window, after the pane has been laid out there —
-    /// rather than from the height the window was sized to, which is the number
-    /// that was wrong when this last happened.
-    func testPanesThatFitDoNotScroll() async throws {
+    /// A pane whose content fits must not scroll at all, and one taller than
+    /// its cap must scroll to the rest rather than cut it off. Measured where
+    /// the user finds it — in the window, after the pane has been laid out
+    /// there — rather than from the height the window was sized to, which is
+    /// the number that was wrong when this last happened.
+    func testAPaneScrollsOnlyWhenItOutgrowsItsCap() async throws {
         let controller = SettingsWindowController()
         controller.show()
         defer { controller.close() }
@@ -149,6 +155,7 @@ final class SettingsWindowTests: XCTestCase {
         let window = try XCTUnwrap(controller.window)
 
         for tab in SettingsTab.allCases {
+            let fits = expectedContentHeight(of: tab) < tab.maximumHeight
             controller.select(tab)
             await waitUntil("\(tab.title) is installed in the window") {
                 window.contentView.map { !Self.scrollViews(in: $0).isEmpty } ?? false
@@ -157,10 +164,18 @@ final class SettingsWindowTests: XCTestCase {
             let content = try XCTUnwrap(window.contentView)
             content.layoutSubtreeIfNeeded()
 
+            var overflow: [CGFloat] = []
             for scroll in Self.scrollViews(in: content) {
                 let document = try XCTUnwrap(scroll.documentView).frame.height
-                XCTAssertLessThanOrEqual(document, scroll.contentView.bounds.height,
-                                         "\(tab.title) overflows its window by \(document - scroll.contentView.bounds.height)pt")
+                overflow.append(document - scroll.contentView.bounds.height)
+            }
+            if fits {
+                for points in overflow {
+                    XCTAssertLessThanOrEqual(points, 0, "\(tab.title) overflows its window by \(points)pt")
+                }
+            } else {
+                XCTAssertTrue(overflow.contains { $0 > 0 },
+                              "\(tab.title) is taller than its cap but has nothing to scroll")
             }
         }
     }

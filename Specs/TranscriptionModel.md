@@ -74,6 +74,9 @@ Assert: each group heading says in a few words what the engine is, such as
 "multilingual" or "fastest".
 Assert: every model row shows its name, its download size and, where it
 differs from the group, the languages it supports.
+Assert: when the list is taller than the window may grow on a laptop screen,
+the pane scrolls rather than the window growing past it, and every model can be
+scrolled to.
 Assert: no row carries a raw repository or variant identifier.
 
 ## Collapses an engine group
