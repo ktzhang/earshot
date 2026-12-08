@@ -32,6 +32,16 @@ struct DictationSettingsView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
+                    Toggle("Press Return when you say the command", isOn: $settings.submitCommandEnabled)
+                    TextField("Command", text: $settings.submitPhrase, prompt: Text(AppSettings.defaultSubmitPhrase))
+                        .disabled(!settings.submitCommandEnabled)
+                    Text("Say it at the end, after a short pause — \"…this PR. Enter.\" — and the rest is pasted, then Return is pressed. Run into a sentence, like \"please enter your name\", it is just a word.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
                     Toggle("Mute sound while you talk", isOn: $settings.muteOutputWhileTalking)
                     Text("Silences other apps from the moment you start talking until your words are pasted. The first time, macOS asks for System Audio Recording permission; Earshot keeps none of that audio. On speakers, loud sound the microphone hears can count as talking.")
                         .font(.caption)

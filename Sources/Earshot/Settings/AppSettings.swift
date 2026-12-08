@@ -23,6 +23,11 @@ final class AppSettings: ObservableObject {
     private let matchSentenceCaseKey = "matchSentenceCase"
     private let muteOutputWhileTalkingKey = "muteOutputWhileTalking"
     private let pauseBeforeInsertingKey = "pauseBeforeInserting"
+    private let submitCommandEnabledKey = "submitCommandEnabled"
+    private let submitPhraseKey = "submitPhrase"
+
+    /// The phrase a fresh install listens for to press Return.
+    static let defaultSubmitPhrase = "enter"
 
     private let defaults: UserDefaults
 
@@ -173,6 +178,26 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    /// Whether saying `submitPhrase` at the end of an utterance, apart from it,
+    /// presses Return after the paste — `Specs/SubmitCommand.md`.
+    ///
+    /// On by default: the phrase has to stand apart from what was said to
+    /// count, which keeps it from going off mid-sentence. Applies live — read
+    /// on every transcription.
+    @Published var submitCommandEnabled: Bool {
+        didSet {
+            defaults.set(submitCommandEnabled, forKey: submitCommandEnabledKey)
+        }
+    }
+
+    /// The phrase itself, as the user typed it; matched without regard to case
+    /// or punctuation. An empty one presses nothing.
+    @Published var submitPhrase: String {
+        didSet {
+            defaults.set(submitPhrase, forKey: submitPhraseKey)
+        }
+    }
+
     var selectedLanguages: [RecognitionLanguage] {
         RecognitionLanguage.all.filter { selectedLanguageCodes.contains($0.code) }
     }
@@ -216,31 +241,16 @@ final class AppSettings: ObservableObject {
         } else {
             selectedLanguageCodes = Self.defaultLanguageCodes
         }
-        if defaults.object(forKey: overlayKey) != nil {
-            showOverlay = defaults.bool(forKey: overlayKey)
-        } else {
-            showOverlay = true
-        }
-        if defaults.object(forKey: dictateOnLaunchKey) != nil {
-            dictateOnLaunch = defaults.bool(forKey: dictateOnLaunchKey)
-        } else {
-            dictateOnLaunch = true
-        }
-        if defaults.object(forKey: stripAnnotationsKey) != nil {
-            stripAnnotations = defaults.bool(forKey: stripAnnotationsKey)
-        } else {
-            stripAnnotations = true
-        }
-        if defaults.object(forKey: spaceInsertedTextKey) != nil {
-            spaceInsertedText = defaults.bool(forKey: spaceInsertedTextKey)
-        } else {
-            spaceInsertedText = true
-        }
-        if defaults.object(forKey: matchSentenceCaseKey) != nil {
-            matchSentenceCase = defaults.bool(forKey: matchSentenceCaseKey)
-        } else {
-            matchSentenceCase = true
-        }
+        // Read as objects for the toggles that default to on: `bool(forKey:)`
+        // reads a missing key and a stored false alike, and would turn every
+        // one the user switched off back on.
+        showOverlay = defaults.object(forKey: overlayKey) as? Bool ?? true
+        dictateOnLaunch = defaults.object(forKey: dictateOnLaunchKey) as? Bool ?? true
+        stripAnnotations = defaults.object(forKey: stripAnnotationsKey) as? Bool ?? true
+        spaceInsertedText = defaults.object(forKey: spaceInsertedTextKey) as? Bool ?? true
+        matchSentenceCase = defaults.object(forKey: matchSentenceCaseKey) as? Bool ?? true
+        submitCommandEnabled = defaults.object(forKey: submitCommandEnabledKey) as? Bool ?? true
+        submitPhrase = defaults.string(forKey: submitPhraseKey) ?? Self.defaultSubmitPhrase
         translateUnsupported = defaults.bool(forKey: translateUnsupportedKey)
         muteOutputWhileTalking = defaults.bool(forKey: muteOutputWhileTalkingKey)
         pauseBeforeInserting = BatchRules.validSilenceDuration(

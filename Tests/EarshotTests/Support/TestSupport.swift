@@ -5,9 +5,15 @@ import XCTest
 /// Records injections instead of touching the pasteboard or posting Cmd+V.
 final class SpyInjector: TextInjecting, @unchecked Sendable {
     private(set) var injected: [String] = []
+    /// Each Return pressed, and whether it followed a paste.
+    private(set) var returns: [Bool] = []
 
     func inject(text: String) {
         injected.append(text)
+    }
+
+    func pressReturn(afterPaste: Bool) {
+        returns.append(afterPaste)
     }
 }
 

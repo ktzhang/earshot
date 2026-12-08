@@ -6,18 +6,28 @@ protocol TextInjecting {
     /// drives the pasteboard, all of which belong there. Both call sites are
     /// already there too.
     @MainActor func inject(text: String)
+
+    /// Press Return in whatever is focused — a moment later when it follows a
+    /// paste, so the application has taken the text before being asked to send
+    /// it. What the spoken command does: `Specs/SubmitCommand.md`.
+    @MainActor func pressReturn(afterPaste: Bool)
 }
 
 /// Pastes text by putting it on the general pasteboard, simulating Cmd+V, then
 /// restoring whatever was on the pasteboard before.
 ///
-/// `performPaste` and `restoreDelay` exist so tests can exercise the clipboard
-/// save/restore without posting a synthetic Cmd+V into whichever application
-/// happens to be focused.
+/// `performPaste`, `performReturn` and the delays exist so tests can exercise
+/// the clipboard save/restore and the Return that follows a paste without
+/// posting synthetic keys into whichever application happens to be focused.
 struct PasteboardTextInjector: TextInjecting {
     var pasteboard: NSPasteboard = .general
     var performPaste: () -> Void = PasteboardTextInjector.simulatePaste
+    var performReturn: () -> Void = PasteboardTextInjector.simulateReturn
     var restoreDelay: TimeInterval = 0.3
+
+    /// How long Return waits behind a paste. The paste lands asynchronously, and
+    /// a Return that overtook it would send what the field held before.
+    var returnDelay: TimeInterval = 0.15
 
     /// Whether to separate the insertion from what is already in the field,
     /// whether to case its front to suit the sentence, and what is around the
@@ -60,6 +70,25 @@ struct PasteboardTextInjector: TextInjecting {
                 pasteboard.clearContents()
                 pasteboard.setString(previous, forType: .string)
             }
+        }
+    }
+
+    func pressReturn(afterPaste: Bool) {
+        guard afterPaste else {
+            performReturn()
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + returnDelay, execute: performReturn)
+    }
+
+    /// A plain Return, whatever is held: an inherited Shift would make it a new
+    /// line in a chat app rather than a send.
+    static func simulateReturn() {
+        let source = CGEventSource(stateID: .hidSystemState)
+        for isDown in [true, false] {
+            let key = CGEvent(keyboardEventSource: source, virtualKey: UInt16(kVK_Return), keyDown: isDown)
+            key?.flags = []
+            key?.post(tap: .cghidEventTap)
         }
     }
 
