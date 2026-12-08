@@ -5,69 +5,88 @@ import XCTest
 
 /// `Specs/Cancelling.md` — what Esc does, decided without a tap: swallowed and
 /// acted on while an utterance is in flight, passed through otherwise.
+///
+/// Driven with synthesised events like `ListeningHotkeyMonitorTests`: building
+/// the tap needs Accessibility and a real keystroke, but deciding what a press
+/// means does not. Each event is held in a local for the length of the call, and
+/// what the monitor returns is reduced to a `Bool` at once — the `Unmanaged`
+/// it hands back does not own the event.
 @MainActor
 final class CancelKeyMonitorTests: XCTestCase {
-    private func key(_ code: Int, flags: CGEventFlags = []) throws -> CGEvent {
-        let event = try XCTUnwrap(CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(code), keyDown: true))
+    private var monitor: CancelKeyMonitor!
+    private var inFlight = false
+    private var cancels = 0
+
+    override func setUp() {
+        super.setUp()
+        inFlight = false
+        cancels = 0
+        monitor = CancelKeyMonitor()
+        monitor.isUtteranceInFlight = { [weak self] in self?.inFlight ?? false }
+        monitor.onCancel = { [weak self] in self?.cancels += 1 }
+    }
+
+    override func tearDown() {
+        monitor = nil
+        super.tearDown()
+    }
+
+    private func key(_ keyCode: Int, flags: CGEventFlags = []) -> CGEvent {
+        let event = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(keyCode), keyDown: true)!
         event.flags = flags
         return event
     }
 
-    private func monitor(inFlight: Bool, cancels: TestBox<Int>) -> CancelKeyMonitor {
-        let monitor = CancelKeyMonitor()
-        monitor.isUtteranceInFlight = { inFlight }
-        monitor.onCancel = { cancels.mutate { $0 += 1 } }
-        return monitor
+    /// - Returns: whether the event reached the app underneath.
+    private func send(_ event: CGEvent, as type: CGEventType = .keyDown) -> Bool {
+        monitor.handle(type: type, event: event) != nil
     }
 
-    func testEscDuringAnUtteranceIsSwallowedAndCancels() throws {
-        let cancels = TestBox(0)
-        let result = monitor(inFlight: true, cancels: cancels).handle(type: .keyDown, event: try key(kVK_Escape))
+    func testEscDuringAnUtteranceIsSwallowedAndCancels() {
+        inFlight = true
+        let event = key(kVK_Escape)
 
-        XCTAssertNil(result, "the app underneath must not act on the same Esc")
-        XCTAssertEqual(cancels.value, 1)
+        XCTAssertFalse(send(event), "the app underneath must not act on the same Esc")
+        XCTAssertEqual(cancels, 1)
     }
 
-    func testEscWithNothingInFlightReachesTheApp() throws {
-        let cancels = TestBox(0)
-        let result = monitor(inFlight: false, cancels: cancels).handle(type: .keyDown, event: try key(kVK_Escape))
+    func testEscWithNothingInFlightReachesTheApp() {
+        let event = key(kVK_Escape)
 
-        XCTAssertNotNil(result)
-        XCTAssertEqual(cancels.value, 0)
+        XCTAssertTrue(send(event))
+        XCTAssertEqual(cancels, 0)
     }
 
-    func testEscWithAModifierReachesTheApp() throws {
-        let cancels = TestBox(0)
-        let event = try key(kVK_Escape, flags: .maskCommand)
-        let result = monitor(inFlight: true, cancels: cancels).handle(type: .keyDown, event: event)
+    func testEscWithAModifierReachesTheApp() {
+        inFlight = true
+        let event = key(kVK_Escape, flags: .maskCommand)
 
-        XCTAssertNotNil(result)
-        XCTAssertEqual(cancels.value, 0)
+        XCTAssertTrue(send(event))
+        XCTAssertEqual(cancels, 0)
     }
 
     /// Caps Lock is a state, not a modifier anyone is holding.
-    func testCapsLockDoesNotCountAsAModifier() throws {
-        let cancels = TestBox(0)
-        let event = try key(kVK_Escape, flags: .maskAlphaShift)
-        let result = monitor(inFlight: true, cancels: cancels).handle(type: .keyDown, event: event)
+    func testCapsLockDoesNotCountAsAModifier() {
+        inFlight = true
+        let event = key(kVK_Escape, flags: .maskAlphaShift)
 
-        XCTAssertNil(result)
-        XCTAssertEqual(cancels.value, 1)
+        XCTAssertFalse(send(event))
+        XCTAssertEqual(cancels, 1)
     }
 
-    func testOtherKeysReachTheApp() throws {
-        let cancels = TestBox(0)
-        let result = monitor(inFlight: true, cancels: cancels).handle(type: .keyDown, event: try key(kVK_ANSI_A))
+    func testOtherKeysReachTheApp() {
+        inFlight = true
+        let event = key(kVK_ANSI_A)
 
-        XCTAssertNotNil(result)
-        XCTAssertEqual(cancels.value, 0)
+        XCTAssertTrue(send(event))
+        XCTAssertEqual(cancels, 0)
     }
 
-    func testOnlyAKeyGoingDownActs() throws {
-        let cancels = TestBox(0)
-        let result = monitor(inFlight: true, cancels: cancels).handle(type: .keyUp, event: try key(kVK_Escape))
+    func testOnlyAKeyGoingDownActs() {
+        inFlight = true
+        let event = key(kVK_Escape)
 
-        XCTAssertNotNil(result)
-        XCTAssertEqual(cancels.value, 0)
+        XCTAssertTrue(send(event, as: .keyUp))
+        XCTAssertEqual(cancels, 0)
     }
 }
