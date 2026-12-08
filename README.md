@@ -101,7 +101,8 @@ To create a distributable `.app` bundle:
 
 This produces a `dist/` folder containing:
 
-- `Earshot.app`: the app bundle — a single self-contained binary
+- `Earshot.app`: the app bundle — the binary, with ONNX Runtime's framework
+  beside it
 - `Earshot.zip`: zipped archive of the app
 
 The bundle is signed with the first Developer ID Application certificate in
@@ -115,6 +116,16 @@ Signing matters beyond distribution: macOS remembers the accessibility
 permission against the signing identity, so an unsigned build is a new app to
 it every time you rebuild, and each new build finds the permission missing
 however many times you have granted it.
+
+Without a Developer ID, make a self-signed identity once and every build after
+that signs with it:
+
+```bash
+./scripts/create-signing-identity.sh
+```
+
+It lives in a keychain of its own, so signing never asks for a password. A
+build signed this way has no hardened runtime, which only notarization needs.
 
 To wrap the built bundle in a drag-to-install disk image:
 

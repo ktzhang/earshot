@@ -8,8 +8,12 @@ ENTITLEMENTS="$PROJECT_DIR/Resources/Earshot.entitlements"
 
 # The certificate is the caller's, never this repository's. Given none, the
 # first Developer ID in the keychain is used, so a build on the machine that
-# ships the app needs no arguments.
+# ships the app needs no arguments — and failing that, the local identity
+# scripts/create-signing-identity.sh makes.
 IDENTITY="${SIGNING_IDENTITY:-}"
+LOCAL_IDENTITY="Earshot Local Signing"
+LOCAL_KEYCHAIN="earshot-signing.keychain-db"
+LOCAL_KEYCHAIN_PASSWORD="$HOME/Library/Application Support/Earshot/signing/keychain-password"
 
 usage() {
     cat <<'USAGE'
@@ -22,7 +26,9 @@ Signing identity (optional):
   SIGNING_IDENTITY=NAME     same, as an environment variable
 
 Given neither, the first Developer ID Application certificate in the keychain
-is used; with no certificate at all the bundle is left unsigned.
+is used, then the "Earshot Local Signing" identity that
+scripts/create-signing-identity.sh makes; with neither the bundle is left
+unsigned.
 USAGE
 }
 
@@ -37,6 +43,13 @@ done
 if [ -z "$IDENTITY" ]; then
     IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null \
         | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -1)"
+fi
+# Not -v: a self-signed certificate is not trusted, which is all -v filters on,
+# and codesign signs with it regardless.
+if [ -z "$IDENTITY" ] && [ -s "$LOCAL_KEYCHAIN_PASSWORD" ] \
+    && security find-identity -p codesigning "$LOCAL_KEYCHAIN" 2>/dev/null | grep -q "\"$LOCAL_IDENTITY\""; then
+    security unlock-keychain -p "$(cat "$LOCAL_KEYCHAIN_PASSWORD")" "$LOCAL_KEYCHAIN"
+    IDENTITY="$LOCAL_IDENTITY"
 fi
 
 cd "$PROJECT_DIR"
@@ -84,32 +97,42 @@ ditto Vendor/onnxruntime/onnxruntime.xcframework/macos-arm64/onnxruntime.framewo
 # signature the linker leaves has none — only the hash of the binary, which
 # every build changes. The grant then belongs to the build that asked for it,
 # the switch in System Settings stays on for a bundle that no longer exists,
-# and the new build is told it has no permission. A Developer ID keeps the
-# identity the same from one build to the next, so the grant keeps applying.
+# and the new build is told it has no permission. A certificate — a Developer
+# ID or the local one — keeps the identity the same from one build to the
+# next, so the grant keeps applying.
 #
-# The hardened runtime, which needs the entitlements beside it, is here so
-# builds behave the way the notarized one will. No --timestamp: that is
-# notarization's business, and it would make this build need the network.
+# The hardened runtime, which needs the entitlements beside it, is here so a
+# Developer ID build behaves the way the notarized one will. Only there: its
+# library validation loads nothing signed without a Team ID, which a
+# self-signed certificate does not have, so under it a local build could not
+# load ONNX Runtime. No --timestamp: that is notarization's business, and it
+# would make this build need the network.
 if [ -n "$IDENTITY" ]; then
     echo "Signing..."
     echo "Identity: $IDENTITY"
-    # The framework first, with the same identity: the hardened runtime only
-    # loads libraries signed by the app's own team.
-    codesign --force --options runtime \
+    RUNTIME_OPTIONS=""
+    case "$IDENTITY" in
+        "Developer ID Application:"*) RUNTIME_OPTIONS="--options runtime" ;;
+    esac
+    # The framework first, with the same identity: nested code is signed
+    # before the bundle that seals it.
+    # shellcheck disable=SC2086 # RUNTIME_OPTIONS is two words or none
+    codesign --force $RUNTIME_OPTIONS \
         --sign "$IDENTITY" \
         "$APP_DIR/Contents/Frameworks/onnxruntime.framework"
-    codesign --force --options runtime \
+    # shellcheck disable=SC2086
+    codesign --force $RUNTIME_OPTIONS \
         --entitlements "$ENTITLEMENTS" \
         --sign "$IDENTITY" \
         "$APP_DIR"
     codesign --verify --strict "$APP_DIR"
 else
     echo ""
-    echo "Warning: no Developer ID Application certificate found — leaving the"
-    echo "bundle unsigned. macOS will forget the accessibility permission every"
-    echo "time you rebuild, and granting it again means first deleting the stale"
-    echo "Earshot row from System Settings > Privacy & Security > Accessibility."
-    echo "Pass --identity to sign with a certificate of your own."
+    echo "Warning: no signing identity found — leaving the bundle unsigned."
+    echo "macOS will forget the accessibility permission every time you rebuild,"
+    echo "and granting it again means first deleting the stale Earshot row from"
+    echo "System Settings > Privacy & Security > Accessibility. Run"
+    echo "scripts/create-signing-identity.sh once, or pass --identity."
     echo ""
 fi
 
