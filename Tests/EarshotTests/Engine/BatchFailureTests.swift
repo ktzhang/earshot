@@ -9,11 +9,6 @@ import XCTest
 /// row, at which point it is the model and not the audio.
 @MainActor
 final class BatchFailureTests: EarshotTestCase {
-    override func setUp() async throws {
-        try await super.setUp()
-        try await EngineTestModels.ensure()
-    }
-
     /// `Specs/StatusDisplay.md` — the engine carries on after one, so the menu
     /// bar has nothing to say. The exclamation means only the user can fix it,
     /// which is untrue of a lost utterance, and a message left in app state

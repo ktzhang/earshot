@@ -10,7 +10,6 @@ import Foundation
 final class EngineController {
     private let appState: AppState
     private let injector: TextInjecting
-    private let modelsDirectory: URL
 
     /// How to build the engine's microphone. A closure rather than a single
     /// instance because each restart gets a fresh engine, and a capture that
@@ -22,10 +21,10 @@ final class EngineController {
     /// transcriber rather than a swap inside the existing one.
     private let makeTranscriber: @Sendable (TranscriptionModel) -> any Transcribing
 
-    /// Kept across restarts. Changing a language or the cancel word rebuilds
-    /// the engine, and reloading Whisper each time would turn a settings toggle
-    /// into a multi-second stall for no reason — the model does not depend on
-    /// either setting. Changing the model is the one thing that does replace it.
+    /// Kept across restarts. Changing a language rebuilds the engine, and
+    /// reloading the model each time would turn a settings toggle into a
+    /// multi-second stall for no reason — the model does not depend on it.
+    /// Changing the model is the one thing that does replace it.
     private var transcriber: (any Transcribing)?
     private var loadedModelID: String?
 
@@ -38,13 +37,11 @@ final class EngineController {
 
     init(appState: AppState,
          injector: TextInjecting = PasteboardTextInjector(),
-         modelsDirectory: URL = HotWord.modelsDirectory,
          makeTranscriber: @escaping @Sendable (TranscriptionModel) -> any Transcribing = { TranscriberFactory.make(for: $0) },
          makeAudioSource: @escaping @Sendable () -> any AudioSource = { AudioCapture() },
          settings: AppSettings? = nil) {
         self.appState = appState
         self.injector = injector
-        self.modelsDirectory = modelsDirectory
         self.makeTranscriber = makeTranscriber
         self.makeAudioSource = makeAudioSource
         // Resolved here rather than as a default argument: `AppSettings.shared`
@@ -55,8 +52,8 @@ final class EngineController {
     func start() {
         // An engine that failed to load is still an engine, and this guard
         // would turn every later attempt into a no-op — including the one
-        // `AppDelegate` makes once the wake word models it was missing have
-        // arrived. So a failed engine is replaced rather than kept.
+        // `AppDelegate` makes once the model it was missing has arrived. So a
+        // failed engine is replaced rather than kept.
         //
         // Torn down rather than reused: the engine gives up at the first load
         // failure and never retries on its own. Immediately, with none of the
@@ -74,8 +71,7 @@ final class EngineController {
 
         let engine = DictationEngine(
             capture: makeAudioSource(),
-            transcriber: transcriberForActiveModel(),
-            modelsDirectory: modelsDirectory
+            transcriber: transcriberForActiveModel()
         )
         self.engine = engine
 
@@ -84,7 +80,6 @@ final class EngineController {
         // single-language shortcut and detection fallback both depend on the
         // order it is given.
         let languages = settings.effectiveLanguageCodes.sorted()
-        let cancelWordPath = settings.cancelWord?.modelPath(in: modelsDirectory)
 
         // Pushed in rather than passed to start(...): it applies to the next
         // batch, where a language change rebuilds the engine.
@@ -104,7 +99,7 @@ final class EngineController {
             let events = await engine.events()
             await engine.setTranslatesUnsupported(translates)
             await engine.setSilenceDuration(pause)
-            await engine.start(languages: languages, cancelWordPath: cancelWordPath)
+            await engine.start(languages: languages)
             for await event in events {
                 guard let self else { return }
                 self.handle(event)
@@ -198,7 +193,7 @@ final class EngineController {
                 injector.pressReturn(afterPaste: !command.text.isEmpty)
             }
 
-        case .wakeWordCancel:
+        case .cancelled:
             appState.status = .ready
             appState.triggerCancelled()
 

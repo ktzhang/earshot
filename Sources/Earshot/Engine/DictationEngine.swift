@@ -1,25 +1,21 @@
 import Foundation
-import OnnxRuntimeBindings
 
 /// The dictation loop.
 ///
 /// Idle, it captures audio and throws it away. Activated, it records speech in
 /// batches — accumulating chunks until a pause, transcribing that batch, then
-/// listening again — and watches every chunk for the cancel word.
+/// listening again.
 actor DictationEngine {
     private let capture: any AudioSource
     private let transcriber: any Transcribing
-    private let modelsDirectory: URL
-
-    private var cancelWord: CancelWordListener?
 
     private var continuation: AsyncStream<EngineEvent>.Continuation?
     private var loop: Task<Void, Never>?
     private var pump: Task<Void, Never>?
 
     /// Chunks waiting to be consumed by the recorder. Audio keeps arriving
-    /// while Whisper runs, and that backlog is not discarded: it is where a
-    /// cancel word spoken *during* transcription is found.
+    /// while a batch is transcribed, and that backlog is not discarded: it is
+    /// the start of whatever the user says next.
     ///
     /// Filled by `pump` and drained by the loop, which is why the two are
     /// separate tasks: the recorder spends most of its life waiting on this
@@ -71,15 +67,12 @@ actor DictationEngine {
     private(set) var silenceDuration = BatchRules.defaultSilenceDuration
 
     private var languages: [String] = ["en"]
-    private var cancelWordPath: String?
 
     init(capture: any AudioSource = AudioCapture(),
          transcriber: any Transcribing = WhisperTranscriber(),
-         modelsDirectory: URL = HotWord.modelsDirectory,
          resumeWindow: TimeInterval = 30) {
         self.capture = capture
         self.transcriber = transcriber
-        self.modelsDirectory = modelsDirectory
         resume = ResumeIntent(window: resumeWindow)
     }
 
@@ -89,26 +82,12 @@ actor DictationEngine {
         }
     }
 
-    /// Load models and start listening. `languages` and `cancelWordPath` are
-    /// the two settings baked into an engine at construction, so changing either
-    /// one means building a new one. No path means no cancel word at all.
-    func start(languages: [String], cancelWordPath: String?) async {
+    /// Load the model and start listening. `languages` is the one setting baked
+    /// into an engine at construction, so changing it means building a new one.
+    func start(languages: [String]) async {
         self.languages = languages.isEmpty ? ["en"] : languages
-        self.cancelWordPath = cancelWordPath
 
         emit(.status("loading_models"))
-
-        do {
-            cancelWord = try cancelWordPath.map {
-                try CancelWordListener(modelPath: $0,
-                                       modelsDirectory: modelsDirectory,
-                                       env: try ORTEnvironment.shared())
-            }
-            emit(.status("wake_word_ready"))
-        } catch {
-            emit(.failed("Failed to load the cancel word model: \(error.localizedDescription)"))
-            return
-        }
 
         do {
             try await transcriber.load()
@@ -203,7 +182,6 @@ actor DictationEngine {
                 isFinishing = false
                 hasAudio = false
                 queue.removeAll()
-                cancelWord?.reset()
                 if wasDictating {
                     // The utterance is gone either way; the intention to be
                     // dictating is not. Whoever was talking into the old device
@@ -241,7 +219,6 @@ actor DictationEngine {
 
             if hasGivenUp { return }
             if !Task.isCancelled {
-                cancelWord?.reset()
                 emit(.idle)
             }
         }
@@ -292,14 +269,6 @@ actor DictationEngine {
 
         consecutiveFailures = 0
 
-        // A cancel word spoken while Whisper was running lands in the
-        // backlog, not in the batch that was transcribed. Checking it here
-        // is what makes cancelling work right up until the paste.
-        if cancelWordInBacklog() {
-            emit(.wakeWordCancel)
-            return
-        }
-
         if let language = result.language {
             emit(.languageDetected(language))
         }
@@ -316,7 +285,7 @@ actor DictationEngine {
     /// Returns audio only if the batch actually finished — on trailing silence
     /// or the duration cap. A batch still being recorded when dictation stops
     /// is dropped: the user asked to stop, so nothing more should reach their
-    /// document. The cancel word ends the batch by returning nil.
+    /// document.
     private func recordBatch() async -> [Float]? {
         let generation = recordingGeneration
         var utterance = Utterance()
@@ -335,13 +304,6 @@ actor DictationEngine {
                 // Nothing more is coming. A release is the batch ending where the speaker left off; anything else voided it.
                 completed = isFinishing
                 break
-            }
-
-            if cancelWord?.hears(chunk) == true {
-                cancelWord?.reset()
-                emit(.wakeWordCancel)
-                queue.removeAll()
-                return nil
             }
 
             switch utterance.add(chunk, pause: silenceDuration) {
@@ -371,23 +333,6 @@ actor DictationEngine {
             try? await Task.sleep(for: .milliseconds(10))
         }
         return nil
-    }
-
-    /// Scan the audio that piled up during transcription for the cancel word.
-    ///
-    /// When none is found the chunks go back on the queue, so the next batch
-    /// does not lose the words the user has already started saying.
-    private func cancelWordInBacklog() -> Bool {
-        let backlog = queue
-        queue.removeAll()
-
-        for chunk in backlog where cancelWord?.hears(chunk) == true {
-            cancelWord?.reset()
-            return true
-        }
-
-        queue = backlog
-        return false
     }
 
     private func emit(_ event: EngineEvent) {

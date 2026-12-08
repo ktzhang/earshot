@@ -1,28 +1,23 @@
 import Foundation
 
-/// One of the four things Earshot cannot dictate without.
+/// One of the three things Earshot cannot dictate without.
 ///
 /// The setup window draws a card per case, in the order `allCases` gives them:
-/// the two downloads first, because they are the slow ones and the permissions
-/// can be granted while they run.
+/// the download first, because it is the slow one and the permissions can be
+/// granted while it runs.
 enum SetupRequirement: Hashable, Identifiable, CaseIterable {
     /// A transcription model on disk — whichever one is active.
     case model
-    /// The models the cancel word is heard with. The one requirement that
-    /// settles itself: nobody chooses these, so the card downloads them rather
-    /// than asking.
-    case wakeWords
     /// Something macOS has to be asked for.
     case permission(Permission)
 
     static var allCases: [SetupRequirement] {
-        [.model, .wakeWords] + Permission.allCases.map(SetupRequirement.permission)
+        [.model] + Permission.allCases.map(SetupRequirement.permission)
     }
 
     var id: String {
         switch self {
         case .model: return "model"
-        case .wakeWords: return "wakeWords"
         case let .permission(permission): return permission.id
         }
     }
@@ -32,7 +27,6 @@ enum SetupRequirement: Hashable, Identifiable, CaseIterable {
     var title: String {
         switch self {
         case .model: return "Choose a model"
-        case .wakeWords: return "Hot Word models"
         case let .permission(permission): return permission.title
         }
     }
@@ -41,8 +35,6 @@ enum SetupRequirement: Hashable, Identifiable, CaseIterable {
         switch self {
         case .model:
             return "Download a model that will be used locally on your Mac for the transcription. You can change it later in settings."
-        case .wakeWords:
-            return "Earshot listens for a Hot Word to cancel dictation. Its models are downloaded separately from the app, for licensing reasons."
         case let .permission(permission):
             return permission.explanation
         }
@@ -51,7 +43,6 @@ enum SetupRequirement: Hashable, Identifiable, CaseIterable {
     var symbol: String {
         switch self {
         case .model: return "waveform"
-        case .wakeWords: return "waveform.badge.mic"
         case .permission(.microphone): return "mic"
         case .permission(.textInsertion): return "keyboard"
         }

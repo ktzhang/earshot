@@ -66,7 +66,7 @@ final class MarkStateTests: XCTestCase {
 
 /// `Specs/StatusDisplay.md` — the menu bar through a batch that failed.
 ///
-/// The mark the icon draws is built from the status, the cancel word and setup,
+/// The mark the icon draws is built from the status, a cancel and setup,
 /// and from nothing else. A lost utterance is deliberately not among them: the
 /// engine is still dictating, and the exclamation means only the user can
 /// change that.
@@ -86,8 +86,8 @@ final class MarkStateFailedBatchTests: XCTestCase {
         XCTAssertNotEqual(state, .needsAttention)
     }
 
-    /// The overlay is the exception, and it asks for the cancel word's
-    /// treatment by hand rather than through this initialiser.
+    /// The overlay is the exception, and it asks for a cancel's treatment by
+    /// hand rather than through this initialiser.
     func testALostBatchIsNotSomethingTheMarkKnowsAbout() {
         let appState = AppState()
         appState.status = .ready

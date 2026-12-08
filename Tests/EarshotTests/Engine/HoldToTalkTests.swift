@@ -9,11 +9,6 @@ import XCTest
 /// says they have finished speaking. So `finish()` is a third state alongside
 /// activate and deactivate, and everything here is about the difference.
 final class HoldToTalkTests: XCTestCase {
-    override func setUp() async throws {
-        try await super.setUp()
-        try await EngineTestModels.ensure()
-    }
-
     /// The words spoken up to the release arrive, without the pause a batch
     /// would otherwise wait for.
     func testTheReleaseTranscribesWhatWasSaid() async throws {

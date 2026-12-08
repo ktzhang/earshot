@@ -5,11 +5,6 @@ import XCTest
 /// sentence trailing off, or quiet audio before one. Neither may be held back
 /// and pasted with whatever is said next.
 final class QuietSpeechTests: XCTestCase {
-    override func setUp() async throws {
-        try await super.setUp()
-        try await EngineTestModels.ensure()
-    }
-
     /// A sentence that trails off below the level that starts speech. The
     /// quiet tail is still the sentence, so it stays in that batch rather than
     /// ending it early and waiting in the next one, to be stitched onto

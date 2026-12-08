@@ -7,13 +7,6 @@ import XCTest
 /// from here, so a mismapped event is a visibly wrong app.
 @MainActor
 final class EngineControllerTests: EarshotTestCase {
-    private static var modelsDirectory: URL { EngineTestModels.directory }
-
-    override func setUp() async throws {
-        try await super.setUp()
-        try await EngineTestModels.ensure()
-    }
-
     func testDrivesStateThroughADictationAndPastesTheResult() async throws {
         let appState = AppState()
         let injector = SpyInjector()
@@ -22,7 +15,6 @@ final class EngineControllerTests: EarshotTestCase {
         let controller = EngineController(
             appState: appState,
             injector: injector,
-            modelsDirectory: Self.modelsDirectory,
             makeTranscriber: { _ in StubTranscriber() },
             makeAudioSource: { audio }
         )
@@ -70,8 +62,7 @@ final class EngineControllerTests: EarshotTestCase {
         let controller = EngineController(
             appState: appState,
             injector: SpyInjector(),
-            modelsDirectory: tempDirectory,
-            makeTranscriber: { _ in StubTranscriber() },
+            makeTranscriber: { _ in LoadFailingTranscriber() },
             makeAudioSource: { ScriptedAudioSource() }
         )
         defer { controller.stop() }
@@ -85,20 +76,19 @@ final class EngineControllerTests: EarshotTestCase {
     /// A start after a failed load has to build a new engine rather than find
     /// the failed one still in place and do nothing.
     ///
-    /// First launch depends on it. `AppDelegate` fetches the wake word models
-    /// after setup finishes, and anything that starts the engine before they
-    /// land fails exactly this way — the start that follows the download is the
-    /// one that has to work, and it is a second start on the same controller.
+    /// **Try Again** depends on it: a model that could not be read the first
+    /// time — a file restored, a download that finished — has to come up on
+    /// the next start, which is a second start on the same controller.
     func testStartsAgainAfterAFailedLoad() async throws {
         let appState = AppState()
         // A fresh capture per engine: the failed one is stopped on the way out,
         // and a stopped source has finished its stream for good.
         let sources = TestBox<[ScriptedAudioSource]>([])
+        let transcriber = LoadFailingTranscriber(failures: 1)
         let controller = EngineController(
             appState: appState,
             injector: SpyInjector(),
-            modelsDirectory: tempDirectory,
-            makeTranscriber: { _ in StubTranscriber() },
+            makeTranscriber: { _ in transcriber },
             makeAudioSource: {
                 let source = ScriptedAudioSource()
                 sources.mutate { $0.append(source) }
@@ -109,14 +99,6 @@ final class EngineControllerTests: EarshotTestCase {
 
         controller.start()
         await waitUntil("the first load fails") { appState.status == .error }
-
-        // What the wake word download finishing looks like from here.
-        for file in WakeWordSetup.requiredFiles {
-            try FileManager.default.copyItem(
-                at: Self.modelsDirectory.appendingPathComponent(file),
-                to: tempDirectory.appendingPathComponent(file)
-            )
-        }
 
         controller.start()
         await waitUntil("a second engine is built") { sources.value.count == 2 }
@@ -132,7 +114,6 @@ final class EngineControllerTests: EarshotTestCase {
         let controller = EngineController(
             appState: appState,
             injector: SpyInjector(),
-            modelsDirectory: Self.modelsDirectory,
             makeTranscriber: { _ in StubTranscriber() },
             makeAudioSource: { audio }
         )
@@ -165,23 +146,6 @@ final class EngineControllerTests: EarshotTestCase {
         await waitUntil("the second utterance is pasted") { harness.injector.injected.count == 2 }
         XCTAssertEqual(harness.appState.recentTranscriptions, ["hello world", "hello world"],
                        "the earlier transcription is still listed")
-    }
-
-    // MARK: - The cancel word, as the user sees it
-
-    /// Cancelling has to be visible — the shaking red bars in the menu bar and
-    /// the overlay are `showCancelled` — and nothing may reach the document.
-    func testCancellingShowsTheCancelledStateAndPastesNothing() async throws {
-        let harness = try await makeHarness(transcribing: "hello world")
-        defer { harness.controller.stop() }
-
-        harness.audio.sendSpeech(seconds: 0.5)
-        harness.audio.send(samples: try SyntheticSample.alexa.load())
-
-        await waitUntil("the cancelled state is shown") { harness.appState.showCancelled }
-        XCTAssertEqual(harness.appState.status, .ready, "dictation carries on after a cancel")
-        XCTAssertTrue(harness.injector.injected.isEmpty, "nothing is pasted")
-        XCTAssertTrue(harness.appState.recentTranscriptions.isEmpty, "nothing reaches the menu")
     }
 
     // MARK: - Settings that apply without a reload

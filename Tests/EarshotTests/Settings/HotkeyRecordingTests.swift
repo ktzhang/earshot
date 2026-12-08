@@ -13,7 +13,7 @@ final class HotkeyRecordingTests: EarshotTestCase {
     private var monitor: ListeningHotkeyMonitor!
 
     private func makeRecording() -> HotkeyRecording {
-        settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        settings = AppSettings(defaults: makeDefaults())
         monitor = ListeningHotkeyMonitor()
         return HotkeyRecording(settings: settings, monitor: monitor)
     }

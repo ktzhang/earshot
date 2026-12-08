@@ -7,7 +7,6 @@ enum SettingsTab: String, CaseIterable {
     case dictation
     case dictionary
     case transcription
-    case hotWords
 
     var title: String {
         switch self {
@@ -15,7 +14,6 @@ enum SettingsTab: String, CaseIterable {
         case .dictation: return "Dictation"
         case .dictionary: return "Dictionary"
         case .transcription: return "Transcription"
-        case .hotWords: return "Hot Words"
         }
     }
 
@@ -25,7 +23,6 @@ enum SettingsTab: String, CaseIterable {
         case .dictation: return "mic"
         case .dictionary: return "character.book.closed"
         case .transcription: return "text.bubble"
-        case .hotWords: return "waveform"
         }
     }
 
@@ -35,14 +32,13 @@ enum SettingsTab: String, CaseIterable {
     /// How tall a pane may grow before it scrolls instead.
     ///
     /// Every pane sizes to its content, so the window is never taller than what
-    /// it holds — Hot Words grows as custom words are installed, and
-    /// Transcription as engines and models are added. The cap is what stops
-    /// either from growing past a window that fits on a laptop screen; the
-    /// language list, which is longer than any window should be, lives in a
-    /// popover rather than in a pane.
+    /// it holds — Transcription grows as engines and models are added. The cap
+    /// is what stops a pane from growing past a window that fits on a laptop
+    /// screen; the language list, which is longer than any window should be,
+    /// lives in a popover rather than in a pane.
     var maximumHeight: CGFloat {
         switch self {
-        case .hotWords, .dictionary, .dictation: return 600
+        case .dictionary, .dictation: return 600
         case .general, .transcription: return 700
         }
     }
@@ -65,8 +61,6 @@ enum SettingsTab: String, CaseIterable {
             return NSHostingView(rootView: DictionarySettingsView().frame(width: Self.width))
         case .transcription:
             return NSHostingView(rootView: TranscriptionSettingsView(appState: appState).frame(width: Self.width))
-        case .hotWords:
-            return NSHostingView(rootView: HotWordSettingsView().frame(width: Self.width))
         }
     }
 

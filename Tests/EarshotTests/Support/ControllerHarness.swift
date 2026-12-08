@@ -37,13 +37,12 @@ extension EarshotTestCase {
         let appState = AppState()
         let injector = SpyInjector()
         let audio = ScriptedAudioSource()
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         configure(settings)
 
         let controller = EngineController(
             appState: appState,
             injector: injector,
-            modelsDirectory: EngineTestModels.directory,
             makeTranscriber: { _ in transcriber },
             makeAudioSource: { audio },
             settings: settings

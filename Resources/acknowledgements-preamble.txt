@@ -46,14 +46,6 @@ Cohere Transcribe 2 Nano
     Licensed Apache 2.0. Credit to Cohere and Cohere Labs.
     https://www.apache.org/licenses/LICENSE-2.0
 
-Wake words, and the shared melspectrogram and embedding models
-    From David Scripka's openWakeWord, release v0.5.1.
-    The project's code is Apache-2.0; its pre-trained models — all of them,
-    including the two shared feature models — are licensed
-    CC BY-NC-SA 4.0. Credit to David Scripka.
-    https://creativecommons.org/licenses/by-nc-sa/4.0/
-    https://github.com/dscripka/openWakeWord
-
 
 THIRD-PARTY SOFTWARE
 

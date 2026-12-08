@@ -16,7 +16,6 @@ final class AppSettings: ObservableObject {
     private let dictateOnLaunchKey = "dictateOnLaunch"
     private let listeningHotkeyKey = "listeningHotkey"
     private let listeningModeKey = "listeningMode"
-    private let cancelWordKey = "cancelWord"
     private let stripAnnotationsKey = "stripTranscriptionAnnotations"
     private let translateUnsupportedKey = "translateUnsupportedLanguages"
     private let spaceInsertedTextKey = "addSpacesAroundInsertedText"
@@ -82,7 +81,7 @@ final class AppSettings: ObservableObject {
     /// utterance.
     ///
     /// Applies live and reloads nothing: the engine is built from the language
-    /// set, the cancel word and the model, and this is none of them. What it
+    /// set and the model, and this is neither of them. What it
     /// does change is who ends a session, so `AppDelegate` stops whatever is
     /// running when it changes — the release ends only what a hold started,
     /// and hold to talk has no **Stop Listening** to reach a session with.
@@ -92,24 +91,10 @@ final class AppSettings: ObservableObject {
         }
     }
 
-    /// The word that discards the batch being dictated, or none.
-    ///
-    /// None is stored as an empty string rather than by removing the key: an
-    /// absent key is a fresh install, which gets Alexa.
-    @Published var cancelWord: HotWord? {
-        didSet {
-            defaults.set(cancelWord?.modelValue ?? Self.noCancelWord, forKey: cancelWordKey)
-        }
-    }
-
-    /// What `cancelWord` is stored as when it is none. Neither a built-in
-    /// word's name nor a custom word's absolute path can be empty.
-    private static let noCancelWord = ""
-
     /// Whether to drop Whisper's parenthesised descriptions of non-speech —
     /// `(coughing)` and the like — instead of pasting them.
     ///
-    /// Unlike the language set and the cancel word, this one applies live: it
+    /// Unlike the language set, this one applies live: it
     /// is read on every transcription rather than baked into the engine, so
     /// toggling it does not reload any models.
     @Published var stripAnnotations: Bool {
@@ -250,11 +235,9 @@ final class AppSettings: ObservableObject {
         }
     }
 
-    /// - Parameters:
-    ///   - defaults: storage to read and write. Tests pass a throwaway suite.
-    ///   - availableHotWords: the words a persisted cancel word can resolve
-    ///     against. Defaults to whatever is installed.
-    init(defaults: UserDefaults = .standard, availableHotWords: [HotWord]? = nil) {
+    /// - Parameter defaults: storage to read and write. Tests pass a throwaway
+    ///   suite.
+    init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
 
         if let saved = defaults.stringArray(forKey: languagesKey) {
@@ -284,14 +267,5 @@ final class AppSettings: ObservableObject {
         listeningMode = defaults.string(forKey: listeningModeKey)
             .flatMap(ListeningMode.init(rawValue:)) ?? .alwaysOn
         activeModelID = defaults.string(forKey: activeModelKey) ?? ModelCatalog.defaultModel.id
-        switch defaults.string(forKey: cancelWordKey) {
-        case nil:
-            cancelWord = HotWord.defaultWord
-        case Self.noCancelWord?:
-            cancelWord = nil
-        case let saved?:
-            let candidates = availableHotWords ?? HotWordService.shared.allHotWords
-            cancelWord = candidates.first { $0.modelValue == saved } ?? HotWord.defaultWord
-        }
     }
 }

@@ -46,7 +46,6 @@ final class SetupWindowController: NSObject, NSWindowDelegate {
                 setup: setup,
                 permissions: setup.permissions,
                 models: setup.models,
-                wakeWords: setup.wakeWords,
                 onQuit: { NSApp.terminate(nil) }
             )
 

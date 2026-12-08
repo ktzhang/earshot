@@ -2,22 +2,6 @@ import Foundation
 import XCTest
 @testable import Earshot
 
-/// The wake word models the engine tests run against.
-///
-/// Shared across suites and across runs — six files, ~6MB, and fetching them
-/// per test class would dominate the suite.
-enum EngineTestModels {
-    static var directory: URL {
-        URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("earshot-test-models")
-    }
-
-    static func ensure() async throws {
-        let setup = await WakeWordSetup(directory: directory)
-        try await setup.ensureModels()
-    }
-}
-
 /// Records what it was asked to transcribe and answers with fixed text.
 ///
 /// `texts` is consumed one entry per batch, so a test that dictates three times
@@ -62,6 +46,26 @@ actor StubTranscriber: Transcribing {
 /// Nothing that can be said into a microphone makes a real transcriber throw,
 /// so this is the only way to either half of what the engine does about it: the
 /// one utterance lost, and the run of them that stops it.
+/// Throws from `load()` a given number of times, then loads: a model that
+/// could not be read until it could.
+actor LoadFailingTranscriber: Transcribing {
+    private let failures: Int
+    private var attempts = 0
+
+    init(failures: Int = .max) {
+        self.failures = failures
+    }
+
+    func load() async throws {
+        attempts += 1
+        guard attempts > failures else { throw EngineError.modelInvalid("not on disk") }
+    }
+
+    func transcribe(_ audio: [Float], languages: [String], translatesUnsupported: Bool) async throws -> Transcription {
+        Transcription(text: "", language: nil)
+    }
+}
+
 actor FailingTranscriber: Transcribing {
     struct Failure: LocalizedError {
         var errorDescription: String? { "the model is not loaded" }
@@ -94,9 +98,9 @@ actor FailingTranscriber: Transcribing {
 /// A transcriber that stays inside `transcribe(...)` until the test lets it out.
 ///
 /// The only way to exercise what the engine does with audio that arrives *while*
-/// Whisper is running: the cancel word found in the backlog, the speech that has
-/// to survive to the next batch, and the result that must be dropped when the
-/// user stops mid-transcription.
+/// a batch is transcribed: the speech that has to survive to the next batch,
+/// and the result that must be dropped when the user stops or cancels
+/// mid-transcription.
 actor GatedTranscriber: Transcribing {
     private let text: String
     private var batches: [[Float]] = []
@@ -135,8 +139,8 @@ actor EventCollector {
     func count(of event: EngineEvent) -> Int { events.filter { $0 == event }.count }
 }
 
-/// A `DictationEngine` wired to a scripted microphone and the real wake word
-/// models, with the event stream captured.
+/// A `DictationEngine` wired to a scripted microphone, with the event stream
+/// captured.
 struct EngineHarness {
     let engine: DictationEngine
     let audio: ScriptedAudioSource
@@ -215,13 +219,11 @@ extension XCTestCase {
     ///
     /// - Parameters:
     ///   - transcriber: stands in for Whisper.
-    ///   - cancelWord: which word model the engine listens for, or none.
     ///   - languages: what the user selected.
     ///   - primed: whether to feed the moment of audio that makes the engine
     ///     call itself idle. Off for tests about an engine with no microphone
     ///     behind it.
     func makeEngineHarness(transcriber: any Transcribing = StubTranscriber(),
-                           cancelWord: HotWord? = .defaultWord,
                            languages: [String] = ["en"],
                            primed: Bool = true,
                            resumeWindow: TimeInterval = 30) async -> EngineHarness {
@@ -229,7 +231,6 @@ extension XCTestCase {
         let engine = DictationEngine(
             capture: audio,
             transcriber: transcriber,
-            modelsDirectory: EngineTestModels.directory,
             resumeWindow: resumeWindow
         )
         let collector = EventCollector()
@@ -241,10 +242,7 @@ extension XCTestCase {
             }
         }
 
-        await engine.start(
-            languages: languages,
-            cancelWordPath: cancelWord?.modelPath(in: EngineTestModels.directory)
-        )
+        await engine.start(languages: languages)
 
         // The loop only reports itself idle once audio is actually arriving.
         if primed {

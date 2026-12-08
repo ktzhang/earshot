@@ -7,8 +7,8 @@ import XCTest
 /// different one — is the whole feature broken.
 @MainActor
 final class SettingsWindowTests: XCTestCase {
-    func testOffersGeneralTranscriptionAndHotWordsInThatOrder() {
-        XCTAssertEqual(SettingsTab.allCases.map(\.title), ["General", "Dictation", "Dictionary", "Transcription", "Hot Words"])
+    func testOffersGeneralDictationDictionaryAndTranscriptionInThatOrder() {
+        XCTAssertEqual(SettingsTab.allCases.map(\.title), ["General", "Dictation", "Dictionary", "Transcription"])
     }
 
     /// The language list moved into the Transcription pane, where it belongs to
@@ -74,8 +74,8 @@ final class SettingsWindowTests: XCTestCase {
         XCTAssertEqual(controller.selected, .transcription)
         XCTAssertEqual(controller.window?.title, "Transcription")
 
-        controller.select(.hotWords)
-        XCTAssertEqual(controller.window?.title, "Hot Words")
+        controller.select(.dictation)
+        XCTAssertEqual(controller.window?.title, "Dictation")
     }
 
     /// The point of the tabs: each pane gets a window its own size, rather than

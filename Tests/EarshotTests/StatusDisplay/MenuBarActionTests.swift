@@ -172,12 +172,12 @@ final class MenuBarActionTests: XCTestCase {
     func testNamesTheFailureWhenTheEngineIsDown() {
         let action = MenuBarAction(needsSetup: false,
                                    status: .error,
-                                   failure: "Failed to load the cancel word model: bad file",
+                                   failure: "Failed to load the transcription model: bad file",
                                    mode: .alwaysOn,
                                    hotkey: nil)
 
-        XCTAssertEqual(action, .failed(reason: "Failed to load the cancel word model: bad file"))
-        XCTAssertEqual(action.title, "Failed to load the cancel word model: bad file")
+        XCTAssertEqual(action, .failed(reason: "Failed to load the transcription model: bad file"))
+        XCTAssertEqual(action.title, "Failed to load the transcription model: bad file")
     }
 
     /// The whole of R-103: an engine that failed must never be offered an
@@ -189,13 +189,13 @@ final class MenuBarActionTests: XCTestCase {
         XCTAssertNotEqual(action.title, "Stop Listening")
     }
 
-    /// A missing wake word model fails the engine and is also setup's to fetch.
-    /// Sending that to **Try Again** would retry a load against a file that is
-    /// not there; the window can actually fix it.
+    /// A missing model fails the engine and is also setup's to fetch. Sending
+    /// that to **Try Again** would retry a load against a file that is not
+    /// there; the window can actually fix it.
     func testSetupComesBeforeAFailedEngine() {
         let action = MenuBarAction(needsSetup: true,
                                    status: .error,
-                                   failure: "Failed to load the cancel word model: no such file",
+                                   failure: "Failed to load the transcription model: no such file",
                                    mode: .alwaysOn,
                                    hotkey: nil)
 

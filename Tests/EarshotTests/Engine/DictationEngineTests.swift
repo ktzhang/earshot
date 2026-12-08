@@ -1,19 +1,13 @@
 import XCTest
 @testable import Earshot
 
-/// Exercises the dictation loop end to end with real wake word models and a
+/// Exercises the dictation loop end to end with a scripted microphone and a
 /// stand-in transcriber: the batching, the stop rules and what happens when the
 /// microphone goes away are the parts worth pinning down, and they don't need
-/// Whisper to be real.
+/// a real model.
 ///
-/// The scenarios come from `Specs/Dictation.md` and `Specs/AudioDevices.md`;
-/// the cancel word has its own suite in `CancelWordTests`.
+/// The scenarios come from `Specs/Dictation.md` and `Specs/AudioDevices.md`.
 final class DictationEngineTests: XCTestCase {
-    override func setUp() async throws {
-        try await super.setUp()
-        try await EngineTestModels.ensure()
-    }
-
     // MARK: - One utterance at a time
 
     func testTranscribesABatchAfterAPause() async throws {
@@ -376,8 +370,8 @@ final class DictationEngineTests: XCTestCase {
         try await harness.waitFor(.transcription("hello world"))
         let batches = await transcriber.recorded()
         let batch = try XCTUnwrap(batches.first)
-        XCTAssertEqual(Array(batch.prefix(WakeWordDetector.chunkSamples)),
-                       Array(hello.prefix(WakeWordDetector.chunkSamples)),
+        XCTAssertEqual(Array(batch.prefix(AudioCapture.chunkSamples)),
+                       Array(hello.prefix(AudioCapture.chunkSamples)),
                        "the batch starts at the first chunk the user spoke")
     }
 }

@@ -160,7 +160,7 @@ final class OverlayControllerTests: EarshotTestCase {
     /// A controller over its own settings, so a test never writes the user's.
     private func makeOverlay(configure: (AppSettings) -> Void = { _ in }) -> Overlay {
         let appState = AppState()
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         configure(settings)
 
         let controller = OverlayController(

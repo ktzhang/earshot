@@ -100,25 +100,6 @@ of one already in the field]
 
 你好，这是一个语音识别测试。
 
-## Alexa
-
-Alexa.
-
-## HeyJarvis
-
-Hey Jarvis.
-
-## SentenceThenAlexa
-
-The quick brown fox jumps over — Alexa.
-
-[said as one utterance, with no pause before the cancel word]
-
-## AlexaDuringTranscription
-
-[the user says `SentenceEn`, pauses so transcription begins, then says "Alexa"
-within one second of the pause]
-
 ## Coughing
 
 [the user coughs into the microphone]

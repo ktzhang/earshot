@@ -33,7 +33,7 @@ final class AudioCaptureTests: XCTestCase {
     }
 
     /// The contract the rest of the engine is built on: a steady stream of
-    /// chunks of exactly the size the wake word models expect, arriving in
+    /// chunks of exactly the size the batching rules measure in, arriving in
     /// roughly real time even when nobody is speaking.
     func testDeliversFixedSizeChunksInRealTime() async throws {
         let capture = AudioCapture()

@@ -125,16 +125,15 @@ final class ParakeetModelTests: EarshotTestCase {
         }
     }
     /// Activating a model has to load different weights, which is a new
-    /// transcriber. Restarting for anything else — a language, the cancel word
-    /// — must not be, or every toggle would cost a model load.
+    /// transcriber. Restarting for anything else — a language — must not be,
+    /// or every toggle would cost a model load.
     func testANewTranscriberIsBuiltOnlyWhenTheModelChanges() async throws {
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         let requested = TestBox<[String]>([])
         let audio = ScriptedAudioSource()
         let controller = EngineController(
             appState: AppState(),
             injector: SpyInjector(),
-            modelsDirectory: EngineTestModels.directory,
             makeTranscriber: { model in
                 requested.mutate { $0.append(model.id) }
                 return StubTranscriber()

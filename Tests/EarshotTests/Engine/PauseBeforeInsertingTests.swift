@@ -5,11 +5,6 @@ import XCTest
 /// the pause is counted out chunk by chunk is `UtteranceTests`; this is that
 /// count reaching the loop, and the loop keeping it in range.
 final class PauseBeforeInsertingTests: XCTestCase {
-    override func setUp() async throws {
-        try await super.setUp()
-        try await EngineTestModels.ensure()
-    }
-
     /// **Pause before inserting** at its shortest: a pause the default would
     /// keep inside the utterance now ends it.
     func testAShorterPauseEndsTheBatchSooner() async throws {

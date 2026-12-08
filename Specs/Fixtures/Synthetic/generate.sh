@@ -46,9 +46,6 @@ speak NounDe "$DE" "Hund im Garten."
 speak BonjourFr "$FR" "Bonjour, ceci est un test de reconnaissance vocale en français."
 speak SentenceEs "$ES" "Estoy muy bien, gracias."
 speak SentenceZh "$ZH" "你好，这是一个语音识别测试。"
-speak Alexa "$EN" "Alexa."
-speak HeyJarvis "$EN" "Hey Jarvis."
-speak SentenceThenAlexa "$EN" "The quick brown fox jumps over, Alexa."
 
 # Parts used only to build composite samples.
 speak _mixed-a "$EN" "Hello,"

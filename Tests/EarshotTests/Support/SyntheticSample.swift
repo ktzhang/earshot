@@ -17,10 +17,6 @@ enum SyntheticSample: String, CaseIterable {
     case paragraphPl = "ParagraphPl"
     case gutenTagDe = "GutenTagDe"
     case bonjourFr = "BonjourFr"
-    case alexa = "Alexa"
-    case heyJarvis = "HeyJarvis"
-    case sentenceThenAlexa = "SentenceThenAlexa"
-    case alexaDuringTranscription = "AlexaDuringTranscription"
     case coughing = "Coughing"
     case silence = "Silence"
     case backgroundNoise = "BackgroundNoise"
@@ -53,11 +49,6 @@ enum SyntheticSample: String, CaseIterable {
         try file.read(into: buffer)
         let channel = try XCTUnwrap(buffer.floatChannelData?[0])
         return (0..<Int(buffer.frameLength)).map { channel[$0] }
-    }
-
-    /// Scaled to int16 range, which is what the wake word models expect.
-    func loadForDetector() throws -> [Float] {
-        try load().map { $0 * 32767 }
     }
 
     var duration: TimeInterval {

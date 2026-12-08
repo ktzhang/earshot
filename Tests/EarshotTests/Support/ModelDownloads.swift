@@ -67,7 +67,7 @@ extension EarshotTestCase {
                           settings: AppSettings? = nil) -> TranscriptionModelService {
         TranscriptionModelService(
             rootDirectory: tempDirectory,
-            settings: settings ?? AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn),
+            settings: settings ?? AppSettings(defaults: makeDefaults()),
             download: download ?? { model, base, report in
                 report(1)
                 FakeModelDownload.write(model, into: base)

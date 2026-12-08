@@ -5,8 +5,8 @@ import XCTest
 /// kept from before it, and the pause that ends it — `Specs/Dictation.md`
 /// without a microphone.
 final class UtteranceTests: XCTestCase {
-    private let speech = [Float](repeating: 0.1, count: WakeWordDetector.chunkSamples)
-    private let quiet = [Float](repeating: 0, count: WakeWordDetector.chunkSamples)
+    private let speech = [Float](repeating: 0.1, count: AudioCapture.chunkSamples)
+    private let quiet = [Float](repeating: 0, count: AudioCapture.chunkSamples)
 
     func testSpeechStartsOnTheFirstChunkThatCarriesIt() {
         var utterance = Utterance()

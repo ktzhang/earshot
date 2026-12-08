@@ -11,7 +11,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var overlay: OverlayController!
     /// Silences other apps while the user talks, when they have asked for it.
     private var outputMuter: OutputMuter!
-    private let wakeWords = WakeWordSetup()
     private let permissions = PermissionsService()
     private var setup: SetupCoordinator!
     private var setupWindow: SetupWindowController!
@@ -21,7 +20,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// finishes — a permission revoked later has to reach the icon too.
     private var setupMarkObservation: AnyCancellable?
     private var settingsObservation: AnyCancellable?
-    private var cancelWordObservation: AnyCancellable?
     private var modelObservation: AnyCancellable?
     /// Who starts and ends a session: the hotkey, the mode, and the hold.
     private var listening: ListeningController!
@@ -79,14 +77,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
 
-        cancelWordObservation = AppSettings.shared.$cancelWord
-            .dropFirst()
-            .sink { [weak self] _ in
-                Task { @MainActor in
-                    self?.scheduleRestart()
-                }
-            }
-
         // Activating a model reloads at once rather than on the restart's one
         // second debounce: activating is a single deliberate click, not
         // something a user does three of in a row the way they tick languages.
@@ -102,7 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         listening = ListeningController(engine: engine, appState: appState)
         listening.start()
 
-        setup = SetupCoordinator(permissions: permissions, wakeWords: wakeWords)
+        setup = SetupCoordinator(permissions: permissions)
         setupMarkObservation = setup.$isComplete
             .sink { [weak self] isComplete in
                 self?.appState.needsSetup = !isComplete
@@ -113,9 +103,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         start()
     }
 
-    /// Nothing works without both downloads, the microphone and the right to
-    /// paste into other apps, so the setup window comes before the engine. Once
-    /// it has all four the launch continues where it otherwise would have
+    /// Nothing works without a model, the microphone and the right to paste
+    /// into other apps, so the setup window comes before the engine. Once it
+    /// has all three the launch continues where it otherwise would have
     /// started.
     ///
     /// The same path serves a later launch that has lost one of them, and the
@@ -147,10 +137,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setupWindow.show()
     }
 
-    /// Everything the engine loads is on disk by the time this runs: the wake
-    /// word models are a setup requirement, so setup cannot be complete without
-    /// them. There is nothing left to fetch between the window closing and the
-    /// engine coming up.
+    /// Everything the engine loads is on disk by the time this runs: the model
+    /// is a setup requirement, so setup cannot be complete without it. There is
+    /// nothing left to fetch between the window closing and the engine coming
+    /// up.
     private func startEngine() {
         hasStartedEngine = true
         engine.start()
@@ -182,7 +172,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Rebuild the engine a second after the last change to a setting it is
-    /// built from — the languages or the cancel word.
+    /// built from — the languages.
     ///
     /// Dictation resumes afterwards if it was running, as it does after a
     /// model swap: the user changed a setting rather than asking to stop.
@@ -326,10 +316,8 @@ extension AppDelegate: NSMenuDelegate {
                                    hotkey: AppSettings.shared.listeningHotkey)
         switch action {
         case .finishSetup:
-            // Dictating is impossible until setup has all four, so offer the
-            // way out instead of a button that would do nothing. A missing wake
-            // word model comes through here too: its progress, its failure and
-            // its retry are all on the card, in the window this opens.
+            // Dictating is impossible until setup has all three, so offer the
+            // way out instead of a button that would do nothing.
             menu.addItem(NSMenuItem(title: action.title, action: #selector(showSetup), keyEquivalent: ""))
 
         case .failed:

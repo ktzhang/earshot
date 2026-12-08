@@ -34,7 +34,7 @@ final class OutputMuterTests: EarshotTestCase {
     /// The setting is given before the muter exists, so a harness that starts
     /// on has not been through the asking that turning it on does.
     private func makeHarness(on: Bool = true) -> Harness {
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         settings.muteOutputWhileTalking = on
         let appState = AppState()
         let sound = FakeSound()

@@ -3,12 +3,10 @@ import SwiftUI
 import XCTest
 @testable import Earshot
 
-/// `Specs/Setup.md` — the one window a new install sees: which of the four
+/// `Specs/Setup.md` — the one window a new install sees: which of the three
 /// requirements are outstanding, which card is open, and when it is done.
 ///
-/// The two download cards have suites of their own: `SetupModelTests` and
-/// `SetupWakeWordTests`. Everything here starts with the wake word models
-/// already on disk, so the card that settles itself stays out of the way.
+/// The download card has a suite of its own, `SetupModelTests`.
 @MainActor
 final class SetupTests: EarshotTestCase {
 
@@ -18,13 +16,13 @@ final class SetupTests: EarshotTestCase {
 
     // MARK: - What the window opens with
 
-    func testTheRequirementsAreTheTwoDownloadsThenTheTwoPermissions() {
+    func testTheRequirementsAreTheDownloadThenTheTwoPermissions() {
         XCTAssertEqual(SetupRequirement.allCases,
-                       [.model, .wakeWords, .permission(.microphone), .permission(.textInsertion)])
+                       [.model, .permission(.microphone), .permission(.textInsertion)])
     }
 
     func testAFreshInstallHasEverythingOutstanding() {
-        let harness = makeSetup(system: FakePermissionSystem(), wakeWordFiles: .none)
+        let harness = makeSetup(system: FakePermissionSystem())
 
         XCTAssertFalse(harness.setup.isComplete)
         for requirement in SetupRequirement.allCases {
@@ -39,20 +37,6 @@ final class SetupTests: EarshotTestCase {
         XCTAssertTrue(harness.setup.isExpanded(.model))
         XCTAssertFalse(harness.setup.isExpanded(.permission(.microphone)))
         XCTAssertFalse(harness.setup.isExpanded(.permission(.textInsertion)))
-    }
-
-    /// The one card that is open without wanting anything: it is downloading,
-    /// which is the same reason a running model download stays on screen.
-    func testTheWakeWordCardIsOpenAndDownloadingButNotTheOneAsking() async {
-        let remote = FakeWakeWordRemote()
-        remote.stall = true
-        let harness = makeSetup(system: FakePermissionSystem(), wakeWordFiles: .none, remote: remote)
-
-        await waitUntil("the wake word download to start") { harness.wakeWords.isWorking }
-
-        XCTAssertTrue(harness.setup.isExpanded(.wakeWords))
-        XCTAssertEqual(harness.setup.firstNeedingAttention, .model,
-                       "the card that wants something is still the model's")
     }
 
     // MARK: - Which card is open
@@ -115,7 +99,7 @@ final class SetupTests: EarshotTestCase {
         harness.setup.download()
         await settleSetup(harness, ModelCatalog.defaultModel)
 
-        for requirement in [SetupRequirement.model, .wakeWords, .permission(.microphone)] {
+        for requirement in [SetupRequirement.model, .permission(.microphone)] {
             XCTAssertTrue(harness.setup.isSatisfied(requirement), "\(requirement.id) should be settled")
             harness.setup.toggle(requirement)
             XCTAssertFalse(harness.setup.isExpanded(requirement), "\(requirement.id) opened on a click")
@@ -214,7 +198,6 @@ final class SetupTests: EarshotTestCase {
             setup: harness.setup,
             permissions: harness.setup.permissions,
             models: harness.models,
-            wakeWords: harness.wakeWords,
             onQuit: {}
         ))
         hosting.layoutSubtreeIfNeeded()
@@ -236,7 +219,7 @@ final class SetupTests: EarshotTestCase {
 @MainActor
 final class SetupDiscardTests: EarshotTestCase {
 
-    func testDiscardingTakesBothDownloadsAndReopensSetup() async {
+    func testDiscardingTakesTheModelsAndReopensSetup() async {
         let harness = makeSetup(system: FakePermissionSystem())
         harness.grantBothPermissions()
         harness.setup.download()
@@ -277,33 +260,5 @@ final class SetupDiscardTests: EarshotTestCase {
 
         XCTAssertEqual(harness.settings.activeModelID, ModelCatalog.whisperSmall.id)
         XCTAssertEqual(harness.setup.chosenModelID, ModelCatalog.whisperSmall.id)
-    }
-
-    /// A custom word lives in the same directory and is not setup's to delete.
-    /// Nothing here has any reason to think it is what the engine choked on.
-    func testACustomHotWordSurvives() {
-        let harness = makeSetup(system: FakePermissionSystem())
-        let custom = harness.wakeWordDirectory.appendingPathComponent("my_word.onnx")
-        try? Data("model".utf8).write(to: custom)
-
-        harness.setup.discardModels()
-
-        XCTAssertTrue(FileManager.default.fileExists(atPath: custom.path))
-        for file in WakeWordSetup.requiredFiles {
-            XCTAssertFalse(
-                FileManager.default.fileExists(atPath: harness.wakeWordDirectory.appendingPathComponent(file).path),
-                "\(file) should have gone"
-            )
-        }
-    }
-
-    /// The hot word card comes up already downloading, so they are on their way
-    /// back before the window is even looked at — `Specs/Setup.md`.
-    func testTheHotWordModelsStartComingBackOnTheirOwn() async {
-        let harness = makeSetup(system: FakePermissionSystem())
-
-        harness.setup.discardModels()
-
-        await waitUntil("the fetch starts again") { !harness.remote.requested.isEmpty }
     }
 }

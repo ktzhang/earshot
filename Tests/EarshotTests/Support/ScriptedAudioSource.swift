@@ -93,8 +93,7 @@ final class ScriptedAudioSource: AudioSource, @unchecked Sendable {
         [Float](repeating: 0, count: sampleCount(for: seconds))
     }
 
-    /// A tone at a level the engine reads as speech, and that the wake word
-    /// models score near zero.
+    /// A tone at a level the engine reads as speech.
     static func speech(seconds: Double) -> [Float] {
         (0..<sampleCount(for: seconds)).map { sin(Float($0) * 0.05) * 0.3 }
     }

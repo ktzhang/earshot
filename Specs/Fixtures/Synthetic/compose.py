@@ -101,12 +101,3 @@ for part in ("_mixed-a.wav", "_mixed-b.wav", "_mixed-c.wav"):
     mixed.extend(read(part))
 write("MixedEnPl.wav", mixed)
 
-
-# A sentence, a pause long enough for transcription to start, then the cancel
-# word. The engine ends a batch after 1.5s of silence, so the gap sits under
-# that and the cancel word lands while Whisper is still running.
-during = []
-during.extend(read("SentenceEn.wav"))
-during.extend(silence(1.2))
-during.extend(read("Alexa.wav"))
-write("AlexaDuringTranscription.wav", during)

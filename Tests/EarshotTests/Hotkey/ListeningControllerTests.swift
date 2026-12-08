@@ -7,7 +7,7 @@ import XCTest
 final class ListeningControllerTests: EarshotTestCase {
     private func makeController(mode: ListeningMode = .alwaysOn) -> (ListeningController, AppState) {
         let appState = AppState()
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         settings.listeningMode = mode
         let engine = EngineController(appState: appState, injector: SpyInjector(), settings: settings)
         let listening = ListeningController(engine: engine, appState: appState, settings: settings)

@@ -7,7 +7,7 @@ final class SettingsTests: EarshotTestCase {
     // B21 — defaults
 
     func testDefaultsWithEmptyStorage() {
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
 
         XCTAssertEqual(settings.selectedLanguageCodes, ["en", "pl"])
         XCTAssertTrue(settings.showOverlay)
@@ -15,7 +15,6 @@ final class SettingsTests: EarshotTestCase {
         XCTAssertTrue(settings.stripAnnotations, "annotations are filtered unless the user opts out")
         XCTAssertTrue(settings.spaceInsertedText, "dictation is separated from what it lands next to unless the user opts out")
         XCTAssertFalse(settings.translateUnsupported, "translation is a choice, not something that happens by accident")
-        XCTAssertEqual(settings.cancelWord, HotWord.defaultWord)
         XCTAssertNil(settings.listeningHotkey, "a default combination might already belong to the app the user is typing in")
         XCTAssertEqual(settings.listeningMode, .alwaysOn, "a fresh install listens in the background")
         XCTAssertFalse(settings.muteOutputWhileTalking, "silencing other apps reaches beyond Earshot, so it is the user's choice")
@@ -28,37 +27,37 @@ final class SettingsTests: EarshotTestCase {
 
     func testSpokenPunctuationRoundTripsWhenTurnedOff() {
         let defaults = makeDefaults()
-        AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).spokenPunctuationEnabled = false
+        AppSettings(defaults: defaults).spokenPunctuationEnabled = false
 
-        XCTAssertFalse(AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).spokenPunctuationEnabled,
+        XCTAssertFalse(AppSettings(defaults: defaults).spokenPunctuationEnabled,
                        "a stored false is not a missing key")
     }
 
     func testTheDictionaryRoundTrips() {
         let defaults = makeDefaults()
         let entries = [DictionaryEntry(phrase: "Kevin Zhang"), DictionaryEntry(phrase: "btw", replacement: "by the way")]
-        AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).dictionaryEntries = entries
+        AppSettings(defaults: defaults).dictionaryEntries = entries
 
-        XCTAssertEqual(AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).dictionaryEntries, entries)
+        XCTAssertEqual(AppSettings(defaults: defaults).dictionaryEntries, entries)
     }
 
     func testTheSubmitCommandRoundTrips() {
         let defaults = makeDefaults()
-        let settings = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: defaults)
         settings.submitCommandEnabled = true
         settings.submitPhrase = "send it"
 
-        let reloaded = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let reloaded = AppSettings(defaults: defaults)
         XCTAssertTrue(reloaded.submitCommandEnabled)
         XCTAssertEqual(reloaded.submitPhrase, "send it")
     }
 
     func testPauseBeforeInsertingRoundTripsInRangeAndInTenths() {
         let defaults = makeDefaults()
-        let settings = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: defaults)
 
         settings.pauseBeforeInserting = 0.8
-        XCTAssertEqual(AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).pauseBeforeInserting, 0.8)
+        XCTAssertEqual(AppSettings(defaults: defaults).pauseBeforeInserting, 0.8)
 
         settings.pauseBeforeInserting = 1.2345
         XCTAssertEqual(settings.pauseBeforeInserting, 1.2, "the slider moves in tenths")
@@ -67,23 +66,23 @@ final class SettingsTests: EarshotTestCase {
         XCTAssertEqual(settings.pauseBeforeInserting, 2.0, "past the end of the slider is its end")
 
         defaults.set(0.01, forKey: "pauseBeforeInserting")
-        XCTAssertEqual(AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).pauseBeforeInserting, 0.3,
+        XCTAssertEqual(AppSettings(defaults: defaults).pauseBeforeInserting, 0.3,
                        "a hand-edited value is brought back into range")
     }
 
     func testMuteWhileTalkingRoundTripsWhenTurnedOn() {
         let defaults = makeDefaults()
-        AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).muteOutputWhileTalking = true
+        AppSettings(defaults: defaults).muteOutputWhileTalking = true
 
-        let reloaded = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let reloaded = AppSettings(defaults: defaults)
         XCTAssertTrue(reloaded.muteOutputWhileTalking)
     }
 
     func testTranslateUnsupportedRoundTripsWhenTurnedOn() {
         let defaults = makeDefaults()
-        AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).translateUnsupported = true
+        AppSettings(defaults: defaults).translateUnsupported = true
 
-        let reloaded = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let reloaded = AppSettings(defaults: defaults)
         XCTAssertTrue(reloaded.translateUnsupported)
     }
 
@@ -91,34 +90,34 @@ final class SettingsTests: EarshotTestCase {
     /// get wrong — it returns false for both "off" and "never set".
     func testStripAnnotationsRoundTripsWhenTurnedOff() {
         let defaults = makeDefaults()
-        AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).stripAnnotations = false
+        AppSettings(defaults: defaults).stripAnnotations = false
 
-        let reloaded = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let reloaded = AppSettings(defaults: defaults)
         XCTAssertFalse(reloaded.stripAnnotations)
     }
 
     func testSpaceInsertedTextRoundTripsWhenTurnedOff() {
         let defaults = makeDefaults()
-        AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).spaceInsertedText = false
+        AppSettings(defaults: defaults).spaceInsertedText = false
 
-        let reloaded = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let reloaded = AppSettings(defaults: defaults)
         XCTAssertFalse(reloaded.spaceInsertedText)
     }
 
     func testListeningHotkeyRoundTripsThroughStorage() {
         let defaults = makeDefaults()
         let hotkey = ListeningHotkey(keyCode: 2, character: "d", modifiers: [.control, .option])
-        AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).listeningHotkey = hotkey
+        AppSettings(defaults: defaults).listeningHotkey = hotkey
 
-        let reloaded = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let reloaded = AppSettings(defaults: defaults)
         XCTAssertEqual(reloaded.listeningHotkey, hotkey)
     }
 
     func testListeningModeRoundTripsThroughStorage() {
         let defaults = makeDefaults()
-        AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).listeningMode = .holdToTalk
+        AppSettings(defaults: defaults).listeningMode = .holdToTalk
 
-        let reloaded = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let reloaded = AppSettings(defaults: defaults)
         XCTAssertEqual(reloaded.listeningMode, .holdToTalk)
     }
 
@@ -127,10 +126,10 @@ final class SettingsTests: EarshotTestCase {
     /// second visit to settings.
     func testHoldToTalkIsStoredWithNoHotkeyRecorded() {
         let defaults = makeDefaults()
-        let first = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let first = AppSettings(defaults: defaults)
         first.listeningMode = .holdToTalk
 
-        let reloaded = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let reloaded = AppSettings(defaults: defaults)
         XCTAssertEqual(reloaded.listeningMode, .holdToTalk)
         XCTAssertNil(reloaded.listeningHotkey)
     }
@@ -138,7 +137,7 @@ final class SettingsTests: EarshotTestCase {
     /// Clearing the combination leaves the mode where it is — the row above is
     /// where a combination is given to the mode, not what chooses it.
     func testClearingTheHotkeyLeavesTheModeAlone() {
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         settings.listeningMode = .holdToTalk
         settings.listeningHotkey = ListeningHotkey(keyCode: 2, character: "d", modifiers: [.control])
 
@@ -151,15 +150,11 @@ final class SettingsTests: EarshotTestCase {
     /// must not come back on the next launch.
     func testClearedListeningHotkeyStaysCleared() {
         let defaults = makeDefaults()
-        let first = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let first = AppSettings(defaults: defaults)
         first.listeningHotkey = ListeningHotkey(keyCode: 2, character: "d", modifiers: [.control])
         first.listeningHotkey = nil
 
-        XCTAssertNil(AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).listeningHotkey)
-    }
-
-    func testDefaultCancelWordIsAlexa() {
-        XCTAssertEqual(HotWord.defaultWord.modelValue, "alexa")
+        XCTAssertNil(AppSettings(defaults: defaults).listeningHotkey)
     }
 
     // B21 — persistence
@@ -167,75 +162,31 @@ final class SettingsTests: EarshotTestCase {
     func testSettingsRoundTripThroughStorage() {
         let defaults = makeDefaults()
 
-        let first = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let first = AppSettings(defaults: defaults)
         first.selectedLanguageCodes = ["fr", "de"]
         first.showOverlay = false
         first.dictateOnLaunch = false
-        // Deliberately not the default word — otherwise a failure to persist
-        // would look identical to the fallback.
-        first.cancelWord = HotWord.builtIn[1]
 
-        let second = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let second = AppSettings(defaults: defaults)
 
         XCTAssertEqual(second.selectedLanguageCodes, ["fr", "de"])
         XCTAssertFalse(second.showOverlay)
         XCTAssertFalse(second.dictateOnLaunch)
-        XCTAssertEqual(second.cancelWord, HotWord.builtIn[1])
     }
 
     func testTogglesPersistFalseRatherThanFallingBackToDefault() {
         let defaults = makeDefaults()
 
-        let first = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let first = AppSettings(defaults: defaults)
         first.showOverlay = false
         first.dictateOnLaunch = false
 
         // Both default to true, so a naive `bool(forKey:)` read of a missing key
         // is indistinguishable from a stored false. The object(forKey:) check is
         // what makes this work.
-        let second = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let second = AppSettings(defaults: defaults)
         XCTAssertFalse(second.showOverlay)
         XCTAssertFalse(second.dictateOnLaunch)
-    }
-
-    // B21 — the dangerous edge: a persisted custom word whose file is gone
-
-    func testMissingCustomCancelWordFallsBackToDefault() {
-        let defaults = makeDefaults()
-        let custom = HotWord.custom(path: tempDirectory.appendingPathComponent("gone.onnx").path,
-                                    name: "Gone")
-
-        let first = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn + [custom])
-        first.cancelWord = custom
-        XCTAssertEqual(first.cancelWord, custom)
-
-        // The model file has since been deleted, so it is no longer on offer.
-        let second = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
-
-        XCTAssertEqual(second.cancelWord, HotWord.defaultWord,
-                       "a dead model path would make the engine exit 1 on launch")
-    }
-
-    func testCustomCancelWordIsRestoredWhenStillInstalled() {
-        let defaults = makeDefaults()
-        let custom = HotWord.custom(path: tempDirectory.appendingPathComponent("mine.onnx").path,
-                                    name: "Mine")
-
-        let first = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn + [custom])
-        first.cancelWord = custom
-
-        let second = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn + [custom])
-        XCTAssertEqual(second.cancelWord, custom)
-    }
-
-    func testNoCancelWordIsRestored() {
-        let defaults = makeDefaults()
-
-        let first = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
-        first.cancelWord = nil
-
-        let second = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
-        XCTAssertNil(second.cancelWord, "turning it off must not come back as Alexa on the next launch")
     }
 
     // Language catalog invariants the settings UI relies on
@@ -246,7 +197,7 @@ final class SettingsTests: EarshotTestCase {
     }
 
     func testSelectedLanguagesResolveAgainstTheCatalog() {
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         settings.selectedLanguageCodes = ["pl", "en", "not-a-language"]
 
         XCTAssertEqual(Set(settings.selectedLanguages.map(\.code)), ["en", "pl"])
@@ -255,17 +206,17 @@ final class SettingsTests: EarshotTestCase {
     // MARK: - The active model and the languages it constrains
 
     func testDefaultActiveModelIsCohereNano() {
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         XCTAssertEqual(settings.activeModelID, ModelCatalog.cohereTranscribe2Nano.id)
         XCTAssertEqual(settings.activeModel, ModelCatalog.cohereTranscribe2Nano)
     }
 
     func testActiveModelRoundTripsThroughStorage() {
         let defaults = makeDefaults()
-        AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        AppSettings(defaults: defaults)
             .activeModelID = ModelCatalog.whisperSmall.id
 
-        let reloaded = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let reloaded = AppSettings(defaults: defaults)
         XCTAssertEqual(reloaded.activeModel, ModelCatalog.whisperSmall)
     }
 
@@ -275,13 +226,13 @@ final class SettingsTests: EarshotTestCase {
         let defaults = makeDefaults()
         defaults.set("whisper-from-a-later-version", forKey: "activeTranscriptionModel")
 
-        let settings = AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: defaults)
         XCTAssertEqual(settings.activeModel, ModelCatalog.defaultModel)
     }
 
     /// A multilingual model uses the selection as it stands.
     func testEverySelectedLanguageIsUsedByAMultilingualModel() {
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         settings.selectedLanguageCodes = ["en", "pl"]
 
         XCTAssertEqual(settings.effectiveLanguageCodes, ["en", "pl"])
@@ -291,7 +242,7 @@ final class SettingsTests: EarshotTestCase {
     /// Activating an English-only model narrows what is in use — and says which
     /// language it dropped, rather than silently transcribing Polish as English.
     func testAnEnglishOnlyModelNarrowsTheLanguagesInUse() {
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         settings.selectedLanguageCodes = ["en", "pl"]
         settings.activeModelID = ModelCatalog.whisperBaseEnglish.id
 
@@ -302,7 +253,7 @@ final class SettingsTests: EarshotTestCase {
     /// The selection itself is never edited, so going back to a multilingual
     /// model brings the language back without the user reselecting it.
     func testTheNarrowedLanguageComesBackWithAMultilingualModel() {
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         settings.selectedLanguageCodes = ["en", "pl"]
         settings.activeModelID = ModelCatalog.whisperBaseEnglish.id
         XCTAssertEqual(settings.effectiveLanguageCodes, ["en"])
@@ -316,7 +267,7 @@ final class SettingsTests: EarshotTestCase {
     /// The narrowing is not Whisper's alone — Parakeet's English-only build
     /// constrains the selection the same way.
     func testAnEnglishOnlyParakeetModelNarrowsTheLanguagesToo() {
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         settings.selectedLanguageCodes = ["en", "pl"]
         settings.activeModelID = ModelCatalog.parakeetV2.id
 
@@ -336,7 +287,7 @@ final class SettingsTests: EarshotTestCase {
     /// Selecting only languages the model cannot do must still leave the engine
     /// something to decode with.
     func testAModelWithNoSelectedLanguageInCommonFallsBackToOneItSupports() {
-        let settings = AppSettings(defaults: makeDefaults(), availableHotWords: HotWord.builtIn)
+        let settings = AppSettings(defaults: makeDefaults())
         settings.selectedLanguageCodes = ["pl", "de"]
         settings.activeModelID = ModelCatalog.whisperBaseEnglish.id
 

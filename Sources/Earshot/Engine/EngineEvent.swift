@@ -13,7 +13,8 @@ enum EngineEvent: Equatable {
     case transcribing
     case transcription(String)
     case languageDetected(String)
-    case wakeWordCancel
+    /// The utterance being heard or transcribed was thrown away, by Esc. Dictation carries on.
+    case cancelled
     case warning(String)
     /// The engine is down. Something it had to load did not, or too many
     /// batches failed in a row, and nothing it does on its own will change
