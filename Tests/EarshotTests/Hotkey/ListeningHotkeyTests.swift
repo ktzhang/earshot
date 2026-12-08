@@ -100,4 +100,13 @@ final class ListeningHotkeyTests: XCTestCase {
         XCTAssertEqual(ListeningHotkey.modifiers(of: [.control, .function], forKey: 123), [.control])
         XCTAssertEqual(ListeningHotkey.modifiers(of: [.function], forKey: ListeningHotkey.functionKeyCode), [.function])
     }
+
+    /// The menu names a modifier held on its own with its side, since a bare ⌥
+    /// would not say which; fn is fn.
+    func testTheMenuNamesAModifierHeldOnItsOwnWithItsSide() {
+        XCTAssertEqual(ListeningHotkey(keyCode: 61, character: "", modifiers: [.option]).sidedLabel, "Right ⌥")
+        XCTAssertEqual(ListeningHotkey(keyCode: 58, character: "", modifiers: [.option]).sidedLabel, "Left ⌥")
+        XCTAssertEqual(ListeningHotkey(keyCode: 54, character: "", modifiers: [.command]).sidedLabel, "Right ⌘")
+        XCTAssertEqual(fn.sidedLabel, "fn")
+    }
 }

@@ -91,10 +91,38 @@ enum MenuBarAction: Equatable {
     /// title instead — a shortcut there would read as something to press.
     ///
     /// A modifier held on its own has no key equivalent to give — the menu has
-    /// no way to draw one — so it shows nothing rather than a bare ⌥.
+    /// no way to draw one — so `shortcutLabel(_:)` draws it instead.
     func shortcut(_ hotkey: ListeningHotkey?) -> (keyEquivalent: String, modifiers: NSEvent.ModifierFlags) {
         guard case .dictate = self, let hotkey, !hotkey.isModifierOnly else { return ("", []) }
         return (hotkey.menuKeyEquivalent, hotkey.modifiers)
+    }
+
+    /// The shortcut to draw into the item's title, for the one kind the key
+    /// equivalent cannot show: a modifier held on its own, fn among them. Nil
+    /// for a key with modifiers, which the key equivalent shows itself, and
+    /// for every line `shortcut(_:)` gives nothing to.
+    func shortcutLabel(_ hotkey: ListeningHotkey?) -> String? {
+        guard case .dictate = self, let hotkey, hotkey.isModifierOnly else { return nil }
+        return hotkey.sidedLabel
+    }
+
+    /// A title with a shortcut at its right, in the grey of a key equivalent.
+    ///
+    /// - Parameter tabStop: where the label ends. The width of the widest line
+    ///   in the menu puts it against the right edge, where a key equivalent
+    ///   would sit.
+    static func title(_ title: String, shortcut label: String, endingAt tabStop: CGFloat) -> NSAttributedString {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.tabStops = [NSTextTab(textAlignment: .right, location: tabStop)]
+        let font = NSFont.menuFont(ofSize: 0)
+
+        let text = NSMutableAttributedString(string: title, attributes: [.font: font, .paragraphStyle: paragraph])
+        text.append(NSAttributedString(string: "\t" + label, attributes: [
+            .font: font,
+            .paragraphStyle: paragraph,
+            .foregroundColor: NSColor.secondaryLabelColor,
+        ]))
+        return text
     }
 
     /// A menu item is one line. Sixty characters is what fits before the menu

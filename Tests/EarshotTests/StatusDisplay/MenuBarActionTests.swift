@@ -59,6 +59,41 @@ final class MenuBarActionTests: XCTestCase {
         XCTAssertEqual(action.shortcut(rightOption).modifiers, [])
     }
 
+    /// What the key equivalent cannot show is drawn into the title instead:
+    /// fn, or a modifier with its side, against the right of the item.
+    func testAModifierHeldOnItsOwnIsDrawnIntoTheTitle() {
+        let fn = ListeningHotkey(keyCode: 63, character: "", modifiers: [.function])
+        let rightOption = ListeningHotkey(keyCode: 61, character: "", modifiers: [.option])
+        let idle = MenuBarAction(needsSetup: false, status: .idle, failure: nil, mode: .alwaysOn, hotkey: nil)
+        let listening = MenuBarAction(needsSetup: false, status: .listening, failure: nil, mode: .alwaysOn, hotkey: nil)
+
+        XCTAssertEqual(idle.shortcutLabel(fn), "fn")
+        XCTAssertEqual(listening.shortcutLabel(rightOption), "Right ⌥", "Stop Listening shows it too")
+        XCTAssertNil(idle.shortcutLabel(controlOptionD), "a key with modifiers is the key equivalent's to show")
+        XCTAssertNil(idle.shortcutLabel(nil))
+    }
+
+    func testTheStatesThatReplaceDictationDrawNoLabelEither() {
+        let fn = ListeningHotkey(keyCode: 63, character: "", modifiers: [.function])
+        let actions = [
+            MenuBarAction(needsSetup: true, status: .idle, failure: nil, mode: .alwaysOn, hotkey: fn),
+            MenuBarAction(needsSetup: false, status: .loading, failure: nil, mode: .alwaysOn, hotkey: fn),
+            MenuBarAction(needsSetup: false, status: .idle, failure: nil, mode: .holdToTalk, hotkey: fn),
+        ]
+        for action in actions {
+            XCTAssertNil(action.shortcutLabel(fn), "for \(action)")
+        }
+    }
+
+    func testTheLabelFollowsTheTitleAtATabStop() {
+        let title = MenuBarAction.title("Stop Listening", shortcut: "fn", endingAt: 240)
+
+        XCTAssertEqual(title.string, "Stop Listening\tfn")
+        let style = title.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+        XCTAssertEqual(style?.tabStops.first?.alignment, .right)
+        XCTAssertEqual(style?.tabStops.first?.location, 240)
+    }
+
     // MARK: - Which of the three it is
 
     func testOffersDictationWhenNothingIsWrong() {

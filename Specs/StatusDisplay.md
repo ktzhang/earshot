@@ -173,6 +173,18 @@ Assert: with no hotkey recorded the item shows no shortcut at all — not
 Assert: the combination is shown only while **Always-on listening** is
 chosen; **Hold to talk** offers no such item to put it on.
 
+## A modifier on its own is shown too
+
+1. Record fn — or Right Option — as the listening hotkey, with **Always-on
+   listening** chosen, and click the menu bar icon.
+
+Assert: **Start Listening** shows **fn** against its right edge, in the grey a
+shortcut is drawn in, though the menu has no key equivalent for a modifier
+held on its own.
+Assert: a side is named where it is what tells two keys apart: **Right ⌥**,
+**Left ⌘**.
+Assert: **Stop Listening** shows it the same way while dictating.
+
 ## Stop Listening shows the hotkey
 
 1. With ⌃⌥D recorded and **Always-on listening** chosen, start dictation
