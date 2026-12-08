@@ -33,10 +33,10 @@ final class SettingsTests: EarshotTestCase {
         XCTAssertEqual(settings.pauseBeforeInserting, 1.2, "the slider moves in tenths")
 
         settings.pauseBeforeInserting = 10
-        XCTAssertEqual(settings.pauseBeforeInserting, 3.0, "past the end of the slider is its end")
+        XCTAssertEqual(settings.pauseBeforeInserting, 2.0, "past the end of the slider is its end")
 
         defaults.set(0.01, forKey: "pauseBeforeInserting")
-        XCTAssertEqual(AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).pauseBeforeInserting, 0.5,
+        XCTAssertEqual(AppSettings(defaults: defaults, availableHotWords: HotWord.builtIn).pauseBeforeInserting, 0.3,
                        "a hand-edited value is brought back into range")
     }
 

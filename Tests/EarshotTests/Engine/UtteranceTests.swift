@@ -34,14 +34,14 @@ final class UtteranceTests: XCTestCase {
         var utterance = Utterance()
 
         for _ in 0..<200 {
-            XCTAssertNotEqual(utterance.add(quiet, pause: 0.5), .ended)
+            XCTAssertNotEqual(utterance.add(quiet, pause: 0.3), .ended)
         }
     }
 
     /// **Pause before inserting**: the utterance ends on exactly as much quiet
     /// as was asked for, at either end of the slider and in the middle.
     func testThePauseEndsItAfterExactlyThatMuchQuiet() {
-        for pause in [0.5, BatchRules.defaultSilenceDuration, 3.0] {
+        for pause in [0.3, BatchRules.defaultSilenceDuration, 2.0] {
             var utterance = Utterance()
             _ = utterance.add(speech, pause: pause)
 
