@@ -10,15 +10,15 @@ exactly as they were.
 
 ## Off on a fresh install
 
-1. Install Earshot fresh and open **Settings… → General**.
+1. Install Earshot fresh and open **Settings… → Dictation**.
 
-Assert: **Mute sound while you talk** sits under a **While You Talk** heading,
-below **Listening Mode**, and is off.
+Assert: **Mute sound while you talk** is in **Settings… → Dictation**, under a
+**While You Talk** heading, and is off.
 Assert: with it off, nothing Earshot does changes what other apps play.
 
 ## Turning it on asks for permission there and then
 
-1. Open **Settings… → General** and turn on **Mute sound while you talk**.
+1. Open **Settings… → Dictation** and turn on **Mute sound while you talk**.
 
 Assert: macOS asks for **System Audio Recording** permission the first time,
 while the setting is being turned on — never in the middle of a sentence,

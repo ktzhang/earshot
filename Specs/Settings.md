@@ -1,26 +1,27 @@
 # Settings
 
-The settings window: its three panes, the controls in each, and how changes
+The settings window: its four panes, the controls in each, and how changes
 persist.
 
 ## Opens on the General pane
 
 1. Click the menu bar icon and choose **Settings…**.
 
-Assert: the window opens with a toolbar of three items: General, Transcription
-and Hot Words.
+Assert: the window opens with a toolbar of four items: General, Dictation,
+Transcription and Hot Words.
 Assert: General is selected and its toolbar item is highlighted.
 Assert: the window title is "General".
 
 ## Switches panes
 
 1. Open Settings.
-2. Click **Transcription**.
-3. Click **Hot Words**.
-4. Click **General**.
+2. Click **Dictation**.
+3. Click **Transcription**.
+4. Click **Hot Words**.
+5. Click **General**.
 
 Assert: each click changes the window title to the pane name.
-Assert: the window resizes to fit each pane, with Hot Words shortest and
+Assert: the window resizes to fit each pane, with Dictation shortest and
 Transcription tallest.
 Assert: the window stays anchored at its top-left corner while resizing.
 Assert: the pane's contents appear only after the resize completes.
@@ -41,17 +42,15 @@ Assert: the search field at the top of the pull-down stays reachable.
 1. Open **Settings… → General**.
 
 Assert: the pane offers **Show overlay window while listening**, a
-**Listening Mode** group, a **While You Talk** group holding **Mute sound while
-you talk**, and **Strip transcription annotations**, **Ensure spaces around
-inserted text** and **Match the case of the current sentence** under a
-**Transcription** heading, in that order.
+**Listening Mode** group, and **Strip transcription annotations**, **Ensure
+spaces around inserted text** and **Match the case of the current sentence**
+under a **Transcription** heading, in that order.
 Assert: **Show overlay window while listening** sits on its own above the
 **Listening Mode** heading.
 Assert: the **Listening Mode** group holds three things, in this order: the
 choice between **Always-on listening** and **Hold to talk**, the **Listening
 hotkey** row, and **Start listening on launch**.
-Assert: on a fresh install those five toggles are on, and **Mute sound while
-you talk** is off — what it does is specified in `Specs/MuteWhileTalking.md`.
+Assert: on a fresh install all five toggles are on.
 Assert: the hotkey row shows the combination as symbols, or **Record
 Shortcut** when none is set.
 Assert: **Always-on listening** is what a fresh install has.
@@ -69,6 +68,19 @@ Assert: **Match the case of the current sentence** carries the explanation its
 own spec gives it, and what it does is specified in `Specs/Casing.md`.
 Assert: each transcription setting's explanation appears inside the same group
 box as its checkbox.
+
+## Dictation pane contents
+
+1. Open **Settings… → Dictation**.
+
+Assert: the pane offers **Mute sound while you talk** under a **While You Talk**
+heading, with its explanation inside the same group box.
+Assert: it is off on a fresh install; what it does is specified in
+`Specs/MuteWhileTalking.md`.
+
+The pane is its own because General is full: it already sits at the height a
+pane may grow to. What Earshot does around an utterance — while the user talks
+and once they have finished — belongs here.
 
 ## Toggles apply immediately
 

@@ -8,7 +8,7 @@ import XCTest
 @MainActor
 final class SettingsWindowTests: XCTestCase {
     func testOffersGeneralTranscriptionAndHotWordsInThatOrder() {
-        XCTAssertEqual(SettingsTab.allCases.map(\.title), ["General", "Transcription", "Hot Words"])
+        XCTAssertEqual(SettingsTab.allCases.map(\.title), ["General", "Dictation", "Transcription", "Hot Words"])
     }
 
     /// The language list moved into the Transcription pane, where it belongs to

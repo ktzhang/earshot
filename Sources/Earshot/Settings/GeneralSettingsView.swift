@@ -44,18 +44,6 @@ struct GeneralSettingsView: View {
             }
 
             Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    Toggle("Mute sound while you talk", isOn: $settings.muteOutputWhileTalking)
-                    Text("Silences other apps from the moment you start talking until your words are pasted. The first time, macOS asks for System Audio Recording permission; Earshot keeps none of that audio. On speakers, loud sound the microphone hears can count as talking.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } header: {
-                Text("While You Talk")
-            }
-
-            Section {
                 // The explanation sits in the row with the toggle rather than in
                 // the section's footer, which grouped forms render outside the
                 // card — this keeps it attached to the control it describes.

@@ -4,12 +4,14 @@ import SwiftUI
 /// The panes, in the order they appear in the toolbar.
 enum SettingsTab: String, CaseIterable {
     case general
+    case dictation
     case transcription
     case hotWords
 
     var title: String {
         switch self {
         case .general: return "General"
+        case .dictation: return "Dictation"
         case .transcription: return "Transcription"
         case .hotWords: return "Hot Words"
         }
@@ -18,6 +20,7 @@ enum SettingsTab: String, CaseIterable {
     var symbol: String {
         switch self {
         case .general: return "gearshape"
+        case .dictation: return "mic"
         case .transcription: return "text.bubble"
         case .hotWords: return "waveform"
         }
@@ -36,7 +39,7 @@ enum SettingsTab: String, CaseIterable {
     /// popover rather than in a pane.
     var maximumHeight: CGFloat {
         switch self {
-        case .hotWords: return 600
+        case .hotWords, .dictation: return 600
         case .general, .transcription: return 700
         }
     }
@@ -53,6 +56,8 @@ enum SettingsTab: String, CaseIterable {
         switch self {
         case .general:
             return NSHostingView(rootView: GeneralSettingsView().frame(width: Self.width))
+        case .dictation:
+            return NSHostingView(rootView: DictationSettingsView().frame(width: Self.width))
         case .transcription:
             return NSHostingView(rootView: TranscriptionSettingsView(appState: appState).frame(width: Self.width))
         case .hotWords:

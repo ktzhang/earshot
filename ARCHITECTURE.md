@@ -192,6 +192,7 @@ behaviour — a spec has one obvious place to land.
 | `RecognitionLanguage.swift` | The languages that can be selected, with their codes and flags |
 | `SettingsWindow.swift` | The window and its toolbar of panes |
 | `GeneralSettingsView.swift` | The General pane |
+| `DictationSettingsView.swift` | The Dictation pane: what happens around an utterance, starting with muting other apps |
 | `HotkeyRecorderRow.swift` | The **Listening hotkey** row and the recording it drives |
 | `HotWordSettingsView.swift` | The Hot Words pane |
 | `TranscriptionSettingsView.swift` | The Transcription pane: active model, its languages, translation |
