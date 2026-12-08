@@ -25,9 +25,6 @@ jobs:
           key: swiftpm-${{ runner.os }}-${{ hashFiles('Package.resolved') }}
           restore-keys: swiftpm-${{ runner.os }}-
 
-      - name: Fetch ONNX Runtime
-        run: ./scripts/fetch-onnxruntime.sh
-
       - name: Build
         run: swift build
 
@@ -55,9 +52,6 @@ jobs:
         with:
           path: ~/Library/Application Support/Earshot
           key: whisperkit-base
-
-      - name: Fetch ONNX Runtime
-        run: ./scripts/fetch-onnxruntime.sh
 
       - name: Run tests with real models
         env:

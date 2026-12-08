@@ -48,7 +48,7 @@ final class AcknowledgementsTests: XCTestCase {
     /// which is what runs on a pull request.
     func testEveryResolvedPackageIsClassified() throws {
         let classified = Set(try manifest().keys)
-        let resolved = try resolvedIdentities().union(vendoredIdentities())
+        let resolved = try resolvedIdentities()
 
         XCTAssertEqual(resolved.subtracting(classified), [],
                        "resolved but unclassified in Resources/acknowledgements.json")
@@ -90,17 +90,6 @@ final class AcknowledgementsTests: XCTestCase {
 
         XCTAssertFalse(identities.isEmpty, "Package.resolved parsed to no pins at all")
         return Set(identities)
-    }
-
-    /// The packages depended on by path, which `Package.resolved` never pins:
-    /// every directory under `Vendor/` with a manifest, named the way SwiftPM
-    /// names a path dependency, after its last path component.
-    private func vendoredIdentities() throws -> Set<String> {
-        let vendor = projectRoot.appendingPathComponent("Vendor")
-        let names = try FileManager.default.contentsOfDirectory(atPath: vendor.path)
-        return Set(names
-            .filter { FileManager.default.fileExists(atPath: vendor.appendingPathComponent("\($0)/Package.swift").path) }
-            .map { $0.lowercased() })
     }
 }
 

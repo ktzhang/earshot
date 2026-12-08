@@ -1,6 +1,5 @@
 excluded:
   - .build
-  - Vendor
 
 disabled_rules:
   - trailing_comma
