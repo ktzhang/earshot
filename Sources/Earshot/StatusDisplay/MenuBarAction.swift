@@ -28,8 +28,8 @@ enum MenuBarAction: Equatable {
     /// that can be clicked, because it leads somewhere that can fix it.
     case setHotkey
 
-    /// Setup comes first. A missing wake word model fails the engine as surely
-    /// as a corrupt one does, and the window that can fetch it back is a better
+    /// Setup comes first. A missing model fails the engine as surely as a
+    /// corrupt one does, and the window that can fetch it back is a better
     /// answer than a **Try Again** that would fail on the same missing file.
     ///
     /// Loading comes last of the three that are not dictation. It is the only

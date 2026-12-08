@@ -15,8 +15,9 @@ Each model can be downloaded, activated and removed.
 1. Click the menu bar icon and choose **Settings…**.
 2. Click **Transcription**.
 
-Assert: the toolbar has three items: General, Transcription and Hot Words.
-Assert: **Transcription** sits second, between General and Hot Words.
+Assert: the toolbar has four items: General, Dictation, Dictionary and
+Transcription.
+Assert: **Transcription** sits last, after General, Dictation and Dictionary.
 Assert: there is no Languages item — language selection lives in this pane.
 Assert: the window title changes to "Transcription".
 Assert: the window resizes to fit the pane and stays anchored at its top-left

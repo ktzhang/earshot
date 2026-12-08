@@ -42,8 +42,8 @@ control reads the same throughout.
 
 ## Every way out of an utterance lets the sound back
 
-1. Start talking with the setting on, then end the utterance by saying the
-   cancel word, by clicking **Stop Listening**, or with a failure.
+1. Start talking with the setting on, then end the utterance by pressing Esc,
+   by clicking **Stop Listening**, or with a failure.
 
 Assert: other apps play again in each case.
 

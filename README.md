@@ -10,9 +10,8 @@ any time.
 Speech recognition runs locally. Transcription runs on the Neural Engine through
 CoreML, with a choice of three engines — [WhisperKit](https://github.com/argmaxinc/WhisperKit)
 for Whisper, and [FluidAudio](https://github.com/FluidInference/FluidAudio) for NVIDIA's
-Parakeet and Cohere's Transcribe 2 — and voice commands use [openWakeWord](https://github.com/dscripka/openWakeWord)'s
-models. Your audio never leaves your Mac; the models are downloaded once during setup
-and everything after that is offline.
+Parakeet and Cohere's Transcribe 2. Your audio never leaves your Mac; the model is
+downloaded once during setup and everything after that is offline.
 
 **What it's good at**
 
@@ -39,27 +38,21 @@ means clearing the quarantine flag yourself.
 
 ## Requirements
 
-- A Mac with Apple silicon (M1 or later). Transcription and the wake word run on
-  the Neural Engine, and the app is built for arm64 only — an Intel Mac cannot
-  run it or build it.
+- A Mac with Apple silicon (M1 or later). Transcription runs on the Neural
+  Engine, and the app is built for arm64 only — an Intel Mac cannot run it or
+  build it.
 - macOS 14 (Sonoma) or later
 - Xcode 16 or later, to build it
 
 ## Development Setup
 
-Clone the repo, fetch ONNX Runtime once, then build and run — Swift Package
-Manager fetches everything else, and the app downloads its models on first
-launch:
+Clone the repo, then build and run — Swift Package Manager fetches everything,
+and the app downloads its model on first launch:
 
 ```bash
-./scripts/fetch-onnxruntime.sh
 swift build
 .build/debug/Earshot
 ```
-
-ONNX Runtime is vendored, because the Swift package that used to provide it was
-taken down; see [Vendor/onnxruntime](Vendor/onnxruntime/README.md).
-`scripts/build.sh` runs the fetch itself.
 
 ### Testing
 
@@ -67,10 +60,9 @@ taken down; see [Vendor/onnxruntime](Vendor/onnxruntime/README.md).
 swift test
 ```
 
-The suite drives the dictation loop with a scripted microphone and the real wake
-word models, so batching, the cancel word and the stop rules are checked against
-actual inference rather than a stub. It downloads about 6MB of models the first
-time.
+The suite drives the dictation loop with a scripted microphone and stand-in
+transcribers, so batching, cancelling and the stop rules are checked without
+loading a model.
 
 Transcription tests are opt-in, because they pull down a few hundred megabytes of
 model weights:
@@ -99,8 +91,7 @@ To create a distributable `.app` bundle:
 
 This produces a `dist/` folder containing:
 
-- `Earshot.app`: the app bundle — the binary, with ONNX Runtime's framework
-  beside it
+- `Earshot.app`: the app bundle
 - `Earshot.zip`: zipped archive of the app
 
 The bundle is signed with the first Developer ID Application certificate in
@@ -143,16 +134,13 @@ every push to `main`; pushing a `v*` tag attaches them to a GitHub Release.
    ```bash
    xattr -cr /Applications/Earshot.app
    ```
-3. Open `Earshot.app`. A setup window lists the four things dictation needs: a
-   **transcription model**, the **Hot Word models** that hear your cancel word,
-   and the **Microphone** and **Accessibility** permissions — to hear you, and
-   to paste transcriptions into your apps. All four are required before
-   dictation starts.
+3. Open `Earshot.app`. A setup window lists the three things dictation needs: a
+   **transcription model**, and the **Microphone** and **Accessibility**
+   permissions — to hear you, and to paste transcriptions into your apps. All
+   three are required before dictation starts.
 4. Pick a model and it downloads into `~/Library/Application Support/Earshot`,
    which you can do while granting the permissions. Nothing is fetched until you
-   ask for it, apart from the Hot Word models: there is nothing to choose about
-   those, so their card starts on its own and shows its progress alongside the
-   rest. This only happens once; the app starts listening as soon as setup
+   ask for it. This only happens once; the app starts listening as soon as setup
    finishes, and you can install other models later from Settings.
 
 macOS only offers its permission dialog once per launch. If you dismiss one, the
@@ -169,13 +157,14 @@ the app carries its own inference engine.
 - By default the app starts listening on its own once it finishes loading; you can turn that off in Settings
 - Otherwise, click the menu bar icon and select **Start Listening** to begin
 - Speak naturally; text is transcribed in batches and pasted into the active text field
-- Say the cancel word (**"Alexa"** unless you've changed it) to throw away what you just said and keep dictating. The menu bar and overlay briefly show a shaking animation to confirm.
+- Press **Esc** while you're speaking, or before what you said is pasted, to throw it away and keep dictating. The menu bar and overlay briefly show a shaking animation to confirm. Esc does nothing to Earshot otherwise, so your apps keep it.
+- Say **"scratch that"** (or "never mind", or "cancel that") to take back what you said just before it: "Meet at 3, scratch that, meet at 4" pastes "Meet at 4". On its own, or at the start of what you say next, it removes your last paste — as long as nothing has been typed, moved or sent since.
 - Click **Stop Listening** to end the session
 - Recent transcriptions appear in the menu; click one to paste it again
 
 ### Settings
 
-Settings is split into five panes.
+Settings is split into four panes.
 
 **General**
 
@@ -208,13 +197,8 @@ A model that doesn't support a language you've selected leaves it inert rather t
 forgetting it — going back to a model that does brings it back. Translation is
 Whisper's alone, so the toggle sits disabled under Parakeet and Cohere.
 
-**Hot Words**
-
-- **Cancel word**: which phrase discards the current utterance, or **None** to turn cancelling off. Four are built in: Alexa, Hey Jarvis, Hey Mycroft, Hey Rhasspy.
-- **Custom Hot Words**: install extra [openwakeword](https://github.com/dscripka/openWakeWord) `.onnx` models from a file or a URL to use as the cancel word. Installed models are stored in `~/Library/Application Support/Earshot/models/`.
-
-Changing the cancel word or the language set restarts the engine automatically, which takes a
-moment while the models reload. Activating a different model reloads it right away. The
+Changing the language set restarts the engine automatically, which takes a moment while
+the model reloads. Activating a different model reloads it right away. The
 toggles apply immediately.
 
 ## Architecture

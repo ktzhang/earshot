@@ -2,15 +2,10 @@
 
 Covers the path from an unopened app to a working engine, and every later
 return to it. One window titled "Earshot Setup" carries all of it: the
-transcription model, the Hot Word models, the microphone, and the right to
-paste into other apps.
+transcription model, the microphone, and the right to paste into other apps.
 
 There is no separate permissions window. The transcription model does not
-arrive on its own — it is downloaded because the user chose it here. The hot
-word models are the one thing that starts by itself, and only because there is
-nothing to choose about them: their card comes up already downloading, and
-carries its own progress and its own failure rather than leaving either to the
-menu bar icon.
+arrive on its own — it is downloaded because the user chose it here.
 
 ## Opens on first launch
 
@@ -21,12 +16,10 @@ menu bar icon.
 Assert: a window titled "Earshot Setup" appears.
 Assert: it is headed **Let's get you set up**, followed by "To use Earshot,
 you need to download a transcription model and grant some basic permissions."
-Assert: it holds exactly four cards, in this order: **Choose a model**,
-**Hot Word models**, **Microphone**, and **Inserting text in your apps**.
+Assert: it holds exactly three cards, in this order: **Choose a model**,
+**Microphone**, and **Inserting text in your apps**.
 Assert: the **Choose a model** card is expanded and is the one picked out as
 wanting the user; both permission cards are collapsed to their headings.
-Assert: the **Hot Word models** card is expanded as well, because it is already
-downloading — and it is not the card picked out, since it wants nothing.
 Assert: no transcription model has been downloaded — the model card is still
 waiting to be told.
 Assert: the window offers **Quit**, and quitting from it closes the app.
@@ -38,8 +31,8 @@ Assert: the window offers **Quit**, and quitting from it closes the app.
 
 Assert: the topmost unfinished card is the expanded one at any moment.
 Assert: a finished card collapses to a single line carrying a checkmark and
-what it settled — **Granted** for a permission, **Downloaded** for the Hot Word
-models, the model's name and **Downloaded** for the transcription model.
+what it settled — **Granted** for a permission, the model's name and
+**Downloaded** for the transcription model.
 Assert: an unfinished card can be clicked open, and an open one clicked shut,
 without changing what has been granted or downloaded.
 Assert: a finished card does not open when it is clicked, and carries no
@@ -108,48 +101,6 @@ failure.
 Assert: **Try Again** completes the download.
 Assert: **Choose Another Model** puts the model control back with the failed
 model still selected, so a smaller one can be picked instead.
-
-## Downloads the Hot Word models without being asked
-
-1. Start from a fresh first launch.
-2. Read the **Hot Word models** card and leave it alone.
-
-Assert: the card explains why they are not in the app already: "Earshot
-listens for a Hot Word to cancel dictation. Its models are downloaded
-separately from the app, for licensing reasons."
-Assert: the download starts on its own as the card appears — there is nothing
-to choose here and no button to press.
-Assert: the card draws the same progress bar the model card does, over all the
-files it has to fetch rather than one per file, so the bar fills once.
-Assert: the heading's right shows how far it has got while it runs, the way the
-model card's does.
-Assert: the card collapses to a checkmark and **Downloaded** when the last file
-lands.
-Assert: `~/Library/Application Support/Earshot/models/` then holds
-`alexa.onnx`, `hey_jarvis.onnx`, `hey_mycroft.onnx`, `hey_rhasspy.onnx`,
-`melspectrogram.onnx` and `embedding_model.onnx`.
-Assert: no file name carries a version suffix.
-Assert: only what is missing is fetched — a launch with five of the six present
-downloads the sixth alone, and its progress covers that one file.
-
-## Recovers from a failed Hot Word download
-
-1. Start from a fresh first launch with the network disconnected.
-2. Wait for the **Hot Word models** card to fail.
-3. Reconnect and click **Try Again**.
-
-Assert: the card states that the download failed and names the file it could
-not fetch.
-Assert: it offers **Try Again**, and is outlined in red rather than picked out
-as the card wanting the user — the same as a failed model download, so the
-permissions underneath keep the return key.
-Assert: the failure is on the card and not in the menu bar — the icon shows the
-exclamation unfinished setup draws, not the engine error state, because the
-engine was never asked to start.
-Assert: the models directory holds no partial files after the failure.
-Assert: the other three cards stay usable while this one shows the failure.
-Assert: **Try Again** resumes from the files still missing and completes the
-download.
 
 ## Grants both permissions
 
@@ -221,37 +172,18 @@ too. The only change that is not is a permission being switched off — a
 revocation, made in System Settings where the user still is, which nothing
 should jump in front of.
 
-## Works on all four at once
+## Works on all three at once
 
 1. Start from a fresh first launch.
 2. Click **Download** on the model card.
 3. Without waiting for it, grant both permissions.
 
-Assert: both downloads keep running while the permission dialogs come and go.
-Assert: the model and Hot Word cards stay expanded showing their progress, and
-the microphone card opens beneath them rather than waiting for either.
-Assert: the window closes on its own when the last of the four completes,
+Assert: the download keeps running while the permission dialogs come and go.
+Assert: the model card stays expanded showing its progress, and the microphone
+card opens beneath it rather than waiting for it.
+Assert: the window closes on its own when the last of the three completes,
 whichever it is.
-Assert: the engine starts only once all four hold.
-
-## Waits for the Hot Word models before it closes
-
-1. Start on a Mac that has never run Earshot, so
-   `~/Library/Application Support/Earshot/` is absent.
-2. Grant both permissions and download the transcription model, all of it
-   faster than the six Hot Word files arrive.
-
-Assert: the window stays open with **Hot Word models** the only card left,
-showing its progress.
-Assert: it closes on its own when the last file lands.
-Assert: the engine starts once, after that, and the icon goes from the setup
-exclamation to loading without passing through the error state.
-Assert: the same holds whichever of the four settles last — the window closes
-on that one.
-
-Setup finishing and the engine coming up are no longer separated by a download.
-There is nothing left to fetch by the time the window closes, so nothing can
-build an engine that is missing the models it loads the cancel word from.
+Assert: the engine starts only once all three hold.
 
 ## Dismisses a macOS permission dialog
 
@@ -295,8 +227,8 @@ Assert: the menu bar menu offers **Start Listening**.
 2. Open Earshot, or open the menu bar menu if it is already running.
 
 Assert: the setup window opens, headed the same as on first launch.
-Assert: the model, Hot Word and microphone cards are collapsed with
-checkmarks; the accessibility card is the expanded one.
+Assert: the model and microphone cards are collapsed with checkmarks; the
+accessibility card is the expanded one.
 Assert: macOS does not show its own dialog for a permission it has already been
 asked about, so the card offers **Open System Settings**.
 Assert: the window closes on its own once the permission is restored, and
@@ -306,12 +238,10 @@ dictation becomes available again.
 
 1. Quit Earshot after a completed setup.
 2. Delete every downloaded transcription model from
-   `~/Library/Application Support/Earshot/models/`, leaving the Hot Word
-   models in place.
+   `~/Library/Application Support/Earshot/`.
 3. Open Earshot.
 
-Assert: the setup window opens with the Hot Word card and both permissions
-collapsed and ticked.
+Assert: the setup window opens with both permissions collapsed and ticked.
 Assert: the model card is the expanded one, preselected to the model that was
 active before, not to the default, Cohere Transcribe 2 Nano.
 Assert: the model is not re-downloaded until **Download** is clicked.
@@ -332,39 +262,6 @@ Assert: choosing Whisper Base in the card and clicking **Download** is allowed,
 and makes Whisper Base the active model without downloading it again — it is
 already on disk.
 Assert: models other than the active one are not checked for missing files.
-
-## Opens again when a Hot Word model is deleted
-
-1. Quit Earshot after a completed setup.
-2. Delete `hey_jarvis.onnx` from
-   `~/Library/Application Support/Earshot/models/`.
-3. Open Earshot.
-
-Assert: the setup window opens with the **Hot Word models** card expanded and
-already downloading, and the other three collapsed and ticked.
-Assert: only `hey_jarvis.onnx` is fetched.
-Assert: the window closes on its own and dictation becomes available once it
-lands.
-Assert: the menu bar menu offers **Finish Setup…** rather than a **Try Again**
-of its own while this is outstanding — a missing Hot Word model is setup's
-business now, whether or not the user chose it.
-
-## Does not open for a file that is present but unreadable
-
-1. Quit Earshot after a completed setup.
-2. Truncate `melspectrogram.onnx` in
-   `~/Library/Application Support/Earshot/models/` to a few bytes, so the file
-   is there but will not load.
-3. Open Earshot.
-
-Assert: the setup window does not open — setup looks for whether the file is
-there, not for whether it loads, and every file it looks for is on disk.
-Assert: nothing is re-downloaded on its own — the file stays as it is until the
-user asks for it to be replaced.
-
-Deleting the file outright takes the other path entirely: setup sees it is gone
-and fetches it back before the engine ever tries to load it. What the engine
-makes of an unreadable one is `Specs/StatusDisplay.md`.
 
 ## Starts listening on launch by default
 

@@ -77,9 +77,9 @@ actor ParakeetTranscriber: Transcribing {
         let hint = languages.first.flatMap(Language.init(rawValue:))
 
         // Fresh per batch. Batches are separated by a pause and can be thrown
-        // away whole — a cancel word found in the backlog, or a stop while this
-        // is running — so carrying decoder state forward would let speech the
-        // user cancelled condition the next utterance.
+        // away whole — Esc while this is running, or a stop — so carrying
+        // decoder state forward would let speech the user cancelled condition
+        // the next utterance.
         var state = try TdtDecoderState(decoderLayers: variant.version.decoderLayers)
         let result = try await manager.transcribe(audio, decoderState: &state, language: hint)
 

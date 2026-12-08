@@ -6,13 +6,11 @@ A macOS menu bar app for dictation. Click to start listening, speak naturally, a
 
 Earshot runs silently in the menu bar. Clicking **Start Listening** enters dictation mode: the app continuously captures speech in batches, transcribes each batch when you pause, and injects the text into the focused application. Clicking **Stop Listening** (or pressing Stop in the overlay) deactivates dictation. If **Start listening on launch** is enabled (the default), the app activates dictation by itself as soon as the engine finishes loading.
 
-During dictation, saying the **cancel word** — "Alexa" by default — discards whatever is currently being heard or transcribed. The batch is dropped and the app returns to the ready state, still listening for the next utterance. The cancel word is configurable in Settings: four openWakeWord models are offered built in (Alexa, Hey Jarvis, Hey Mycroft, Hey Rhasspy), and additional `.onnx` models can be installed. It can also be set to None, in which case the engine loads no word model and a batch ends only on a pause or a stop. See [Hot Words](#hot-words).
-
-> Terminology: the feature is called the *cancel word* in the UI, but the underlying models are wake-word detectors, so the event it produces is still named `wakeWordCancel`.
+During dictation, **Esc** discards whatever is currently being heard or transcribed, and saying **"scratch that"**, **"never mind"** or **"cancel that"** takes back what was said just before it — the text in front of it in the same utterance, or, said alone or opening one, the previous paste. Either way the app returns to the ready state, still listening for the next utterance. See [Cancelling](#cancelling).
 
 ## Architecture: One Native Process
 
-Everything runs in a single Swift app. Audio capture, wake word detection and transcription all happen in-process, on Apple frameworks and Swift packages.
+Everything runs in a single Swift app. Audio capture and transcription happen in-process, on Apple frameworks and Swift packages.
 
 ```
 +-------------------------------------------------------------+
@@ -24,7 +22,6 @@ Everything runs in a single Swift app. Audio capture, wake word detection and tr
 |       │                                                      |
 |  DictationEngine (actor) ── batching, cancel, stop rules     |
 |       ├── AudioCapture ...... AVAudioEngine, 16kHz mono      |
-|       ├── WakeWordDetector .. openWakeWord models on ORT     |
 |       └── Transcribing ...... WhisperKit or FluidAudio       |
 +-------------------------------------------------------------+
 ```
@@ -41,12 +38,9 @@ That boundary is also what makes the engine testable: `DictationEngineTests` dri
 |---|---|
 | [argmax-oss-swift](https://github.com/argmaxinc/argmax-oss-swift) (`WhisperKit`) | Whisper transcription on CoreML |
 | [FluidAudio](https://github.com/FluidInference/FluidAudio) | Parakeet and Cohere transcription on CoreML |
-| [ONNX Runtime](https://github.com/microsoft/onnxruntime), vendored in [`Vendor/onnxruntime`](Vendor/onnxruntime/README.md) | Running openWakeWord's `.onnx` models |
 | [SwiftLintPlugins](https://github.com/SimplyDanny/SwiftLintPlugins) | Linting |
 
-ONNX Runtime used to come from `onnxruntime-swift-package-manager`, which was taken down in November 2026. Its Objective-C bindings are now vendored from the main ONNX Runtime repository, and the runtime itself is Microsoft's macOS release, which `scripts/fetch-onnxruntime.sh` downloads, checks against a pinned checksum and wraps as an xcframework before the first build.
-
-Everything else links statically, so the built `.app` is the binary, ONNX Runtime's framework in `Contents/Frameworks`, `Info.plist`, the icon, and the resource bundles SwiftPM produces for targets that carry resources — including Earshot's own, which holds the generated `Acknowledgements.txt`.
+Everything links statically, so the built `.app` is the binary, `Info.plist`, the icon, and the resource bundles SwiftPM produces for targets that carry resources — including Earshot's own, which holds the generated `Acknowledgements.txt`.
 
 Every package above except SwiftLintPlugins ships inside the app, so its license text has to ship too. `Resources/acknowledgements.json` records which resolved packages ship and which are build-time only; the `GenerateAcknowledgements` build plugin reconciles that file against the resolved graph on every build and fails with a diagnostic when the two disagree, so adding a dependency without classifying it breaks the build rather than quietly shipping an incomplete notice. See [Licensing](#licensing).
 
@@ -63,7 +57,7 @@ Every package above except SwiftLintPlugins ships inside the app, so its license
 | `transcribing` | Processing a batch of speech |
 | `transcription` | Result — triggers paste |
 | `languageDetected` | Which language was used for this transcription |
-| `wakeWordCancel` | Cancel word said during dictation — current batch discarded, stays in dictation |
+| `cancelled` | Esc during an utterance — current batch discarded, stays in dictation |
 | `warning` | Non-fatal issue (e.g. audio device changed) |
 | `error` | Something went wrong |
 
@@ -81,10 +75,10 @@ The engine and UI share a unified state model:
 | **Ready** | `ready` | Static bars, orange | "Ready" (dark bg) | Dictation active, waiting for speech |
 | **Listening** | `speechStart` | Animated bars, orange | "Listening..." (material bg) | Actively hearing speech |
 | **Transcribing** | `transcribing` | Spinner, dark orange | "Transcribing..." (material bg) | Processing with Whisper |
-| **Cancelled** | `wakeWordCancel` | Shaking bars, red (1s) | Shaking bars + "Cancelled" (1s) | Cancel word discarded current batch |
+| **Cancelled** | `cancelled` | Shaking bars, red (1s) | Shaking bars + "Cancelled" (1s) | Esc or "scratch that" discarded what was said |
 | **Error** | `error` | Error icon | Hidden | Something failed |
 
-After transcription completes, the engine returns to **Ready** if still dictating. The **Cancelled** state is a 1-second visual indicator triggered by the cancel word — it overlays on top of the current state and returns to **Ready** automatically.
+After transcription completes, the engine returns to **Ready** if still dictating. The **Cancelled** state is a 1-second visual indicator, triggered by Esc or by a "scratch that" that leaves nothing to paste — it overlays on top of the current state and returns to **Ready** automatically.
 
 ## Key Components
 
@@ -96,7 +90,7 @@ behaviour — a spec has one obvious place to land.
 | File | Role |
 |---|---|
 | `EarshotApp.swift` | App entry point, accessory (no dock icon) |
-| `AppDelegate.swift` | Menu bar setup, setup gate, wake word fetch, engine lifecycle, settings observation |
+| `AppDelegate.swift` | Menu bar setup, setup gate, engine lifecycle, settings observation |
 | `AppState.swift` | Observable state enum: stopped, loading, idle, ready, listening, transcribing, error |
 | `AboutWindow.swift` | The About window and the build's name, version and copyright |
 | `AcknowledgementsWindow.swift` | Scrolling window over the bundled third-party license notice |
@@ -107,12 +101,11 @@ behaviour — a spec has one obvious place to land.
 | File | Role |
 |---|---|
 | `EngineController.swift` | Owns the engine, maps its events onto `AppState`, injects text |
-| `DictationEngine.swift` | The dictation loop: batching, cancel word, stop rules |
+| `DictationEngine.swift` | The dictation loop: batching, cancelling, stop rules |
 | `AudioCapture.swift` | `AVAudioEngine` capture, resampling, device-loss recovery |
 | `ChunkAccumulator.swift` | Re-slices arbitrary buffers into exact 1280-sample chunks |
 | `BatchRules.swift` | The numbers the loop runs on: silence, the batch cap, the queue cap |
 | `Utterance.swift` | One utterance as it is recorded: where speech starts, the pre-roll, and the pause that ends it |
-| `CancelWordListener.swift` | Whether a chunk had the cancel word in it, over the detector |
 | `ResumeIntent.swift` | The intention to carry on dictating across a device change |
 | `EngineEvent.swift` | The event vocabulary and engine errors |
 
@@ -130,14 +123,6 @@ behaviour — a spec has one obvious place to land.
 | `DecodePolicy.swift` | Chooses the language and task Whisper decodes a batch with |
 | `LanguageDetector.swift` | Scores every language in one detection pass, so the user's can be ranked |
 | `AnnotationFilter.swift` | Strips a model's descriptions of non-speech from a transcription |
-
-### `Engine/WakeWord/`
-
-| File | Role |
-|---|---|
-| `WakeWordDetector.swift` | openWakeWord's three-stage inference, in Swift |
-| `ONNXModel.swift` | Thin wrapper over one ONNX Runtime session |
-| `WakeWordSetup.swift` | Downloads the wake word models, as a step in the setup window |
 
 ### `Models/`
 
@@ -179,16 +164,9 @@ behaviour — a spec has one obvious place to land.
 | `ListeningMode.swift` | Whether that combination toggles listening or is held for an utterance |
 | `ListeningController.swift` | What a press means in each mode, and who ends a session |
 | `ListeningHotkeyMonitor.swift` | The session event tap that watches for it, and swallows what it acts on |
+| `CancelKeyMonitor.swift` | The tap that turns Esc into a cancel while an utterance is in flight |
 | `HotkeyRecorder.swift` | What a press means while the settings row is waiting for one |
 | `SystemShortcuts.swift` | The combinations macOS has already taken, read from `com.apple.symbolichotkeys` |
-
-### `HotWords/`
-
-| File | Role |
-|---|---|
-| `HotWord.swift` | A cancel word: the four built in, and custom ones by path |
-| `HotWordService.swift` | Discovers, installs (file or URL), and removes custom `.onnx` cancel word models |
-| `HotWord+Models.swift` | Resolves a Hot Word to the file its model lives in |
 
 ### `Permissions/`
 
@@ -200,7 +178,7 @@ behaviour — a spec has one obvious place to land.
 
 | File | Role |
 |---|---|
-| `SetupRequirement.swift` | The four things dictation needs: a model, the wake word models, the microphone, inserting text |
+| `SetupRequirement.swift` | The three things dictation needs: a model, the microphone, inserting text |
 | `SetupCoordinator.swift` | Which requirements are met, which card is open, and the action each offers |
 | `SetupWindow.swift` | The window that carries them, and the polling while it is up |
 | `SetupView.swift` | The cards it draws |
@@ -216,7 +194,6 @@ behaviour — a spec has one obvious place to land.
 | `DictationSettingsView.swift` | The Dictation pane: what happens around an utterance, starting with muting other apps |
 | `PunctuationList.swift` | The popover listing every mark that can be said, read from the same table the converter uses |
 | `HotkeyRecorderRow.swift` | The **Listening hotkey** row and the recording it drives |
-| `HotWordSettingsView.swift` | The Hot Words pane |
 | `TranscriptionSettingsView.swift` | The Transcription pane: active model, its languages, translation |
 | `AvailableModels.swift` | The catalogue half of that pane, grouped by engine |
 | `LanguagePicker.swift` | The language multi-select popover |
@@ -234,13 +211,15 @@ behaviour — a spec has one obvious place to land.
 
 | File | Role |
 |---|---|
-| `TextInjector.swift` | Pastes transcribed text via pasteboard + simulated Cmd+V, restores previous clipboard |
+| `TextInjector.swift` | Pastes transcribed text via pasteboard + simulated Cmd+V, restores previous clipboard, and takes an insertion back out |
 | `InsertionSpacing.swift` | Whether the insertion is separated from what it lands next to, and by which side |
 | `InsertionCasing.swift` | Whether the front of the insertion is cased to suit the sentence it joins |
 | `Words.swift` | A transcription's words as ranges into it, for the rules that cut text around them |
 | `SubmitCommand.swift` | Whether an utterance ends with the command phrase, set apart from it, and what is left to paste before Return |
+| `Backtrack.swift` | "Scratch that", "never mind" and "cancel that": what is left of an utterance, and whether it takes back the previous paste |
 | `CaretContext.swift` | What the two insertion rules are given: the text before the caret and the character after it |
 | `FocusedField.swift` | What surrounds the caret in the focused application, read over the Accessibility API |
+| `AppSupport.swift` | Earshot's folder in Application Support |
 | `ByteCount.swift` | The one place every size in the interface is written by |
 
 ## Audio Capture
@@ -256,24 +235,12 @@ Recovery covers two distinct failures:
 
 Dictation does not survive either case: the engine returns to idle and the user starts again.
 
-## Wake Word Detection
-
-`WakeWordDetector` is a port of openWakeWord's streaming inference, running the same `.onnx` files. Three graphs in sequence, per 1280-sample chunk:
-
-1. `melspectrogram.onnx` — the chunk plus three hops of history (1760 samples) becomes 8 mel frames of 32 bins, transformed by `x/10 + 2` to match the range the next model was trained against.
-2. `embedding_model.onnx` — Google's `speech_embedding`, turning the last 76 mel frames into a 96-value vector.
-3. The per-word head — the last 16 of those vectors become one score. Above 0.5 is a detection.
-
-Only the third stage is per-word, which is why a custom model is a few hundred kilobytes rather than a whole network. The tensor names of the word heads differ between models (`onnx::Flatten_0` in alexa, `x.1` in hey_jarvis), so `ONNXModel` reads them off the session instead of hardcoding.
-
-The buffering mirrors `AudioFeatures._streaming_features` in openWakeWord frame for frame, including seeding the feature buffer with embeddings of four seconds of noise on reset — without it the first sixteen frames after a reset are scored against zeros, far outside anything the head saw in training. `WakeWordDetectorTests` pins the port to scores measured by running openWakeWord's own implementation over the same clips: 0.999999 for "alexa", 0.000328 for unrelated speech. It matches both to within 0.0001.
-
 ## Dictation Loop
 
 `DictationEngine` is an actor running two tasks: a pump that drains `AudioCapture` into a queue, and the loop that consumes it. They are separate because the recorder spends most of its life waiting on that queue — if it were also the thing feeding it, nothing would ever arrive.
 
 - **Batching.** Chunks accumulate until a pause of **Pause before inserting** — 1.5s unless the user has chosen otherwise, anywhere from 0.3s to 2s — then that batch is transcribed and listening continues. The engine reads the pause on every chunk, so a change applies from the next one. Batches are capped at 30s. A batch in which the level never crossed the silence threshold (0.008 mean absolute amplitude) is discarded without transcribing. Once speech has started, a chunk counts towards the pause only below a lower level (0.005), so a sentence that trails off is not cut mid-way; and until speech starts, a batch keeps only the last 0.5s of audio as a pre-roll, so quiet audio never waits in a batch to be pasted with the next utterance; there is no minimum-duration filter beyond that, deliberately — Whisper's VAD already yields empty text for non-vocal noise, and real one-word utterances are too close to any workable threshold to cut safely.
-- **Cancel word.** Checked in two places: on every chunk while recording, and against the audio that buffered up while Whisper was running, so a cancel spoken during transcription still suppresses the result. If no cancel word is found in that buffered audio, the chunks go back on the queue so the next batch doesn't lose its opening words.
+- **Esc.** `cancelUtterance()` is honoured only while the engine is hearing or transcribing an utterance — asked while it waits for speech it is ignored, so it can never cancel the next utterance before it is spoken. The request is checked on every chunk while recording, and once the model returns, so Esc works right up until the paste; the audio that arrived during transcription stays queued for the next batch. "Scratch that" is not the engine's: it is read off the transcription in `EngineController`, beside the Return command.
 - **Stopping is a hard stop.** An utterance still being recorded is discarded, and a transcription still running when the stop arrives is dropped rather than pasted — nothing reaches the user's document after they press Stop.
 
 ## Transcription
@@ -282,7 +249,7 @@ CoreML, running on the Neural Engine. Which model is up to the user: `ModelCatal
 
 **Three engines.** `Transcribing` is the whole contract: audio in, text and a language out. `TranscriberFactory` picks the implementation from `model.engine`, and `EngineController` rebuilds the transcriber whenever the active model changes. Whisper is told which language to decode and can be asked to translate; Parakeet decides for itself, takes at most a hint, and cannot translate at all; Cohere is given the language when only one is selected but treats it as a hint too — told English, it writes Polish speech as Polish — and cannot translate either. So the translate setting is unticked and disabled while a Parakeet or Cohere model is active, rather than left visible and inert.
 
-That difference is why Parakeet and Cohere check their own output. The selected languages cannot constrain the decode, so `TextLanguage` reads the language of the text they produced — `NLLanguageRecognizer`, since neither engine's result carries a language — and drops a transcription that landed outside the selection. Short or uncertain text is kept: a guess is not grounds for throwing away what someone said. The decoder state is fresh per batch, because batches are separated by a pause and can be discarded whole (a cancel word in the backlog, a stop mid-transcription), and carrying state forward would let cancelled speech condition the next utterance. Cohere always decodes in its `clean` mode, which leaves out fillers such as "um"; there is no verbatim setting.
+That difference is why Parakeet and Cohere check their own output. The selected languages cannot constrain the decode, so `TextLanguage` reads the language of the text they produced — `NLLanguageRecognizer`, since neither engine's result carries a language — and drops a transcription that landed outside the selection. Short or uncertain text is kept: a guess is not grounds for throwing away what someone said. The decoder state is fresh per batch, because batches are separated by a pause and can be discarded whole (Esc mid-transcription, a stop), and carrying state forward would let cancelled speech condition the next utterance. Cohere always decodes in its `clean` mode, which leaves out fillers such as "um"; there is no verbatim setting.
 
 **Loading is asked for, not assumed.** `WhisperTranscriber.configuration(for:)` sets `load: true` explicitly. WhisperKit's initialiser decides for itself with `config.load ?? (config.modelFolder != nil)`, so a configuration that stays quiet about loading and names no model folder means *do not load*: the initialiser returns having only located the weights, and every CoreML model is then loaded lazily by whichever call needs one first. That call is the user's first transcription — plus a tokenizer download on a first run — which is exactly the moment the engine's start-at-launch arrangement exists to avoid. `isLoaded` is the distinction made visible: weights in memory, not merely files found.
 
@@ -344,7 +311,6 @@ All settings live in `AppSettings.shared`, backed by `UserDefaults` and publishe
 |---|---|---|---|
 | Start listening on launch | `dictateOnLaunch` | on | Sends `activate` automatically on the first `idle` after launch |
 | Show overlay window while listening | `showOverlay` | on | Whether the floating overlay appears during dictation |
-| Cancel word | `cancelWord` | Alexa | Which wake word model cancels the current batch |
 | Strip transcription annotations | `stripTranscriptionAnnotations` | on | Whether `(coughing)` and the like are dropped instead of pasted |
 | Ensure spaces around inserted text | `addSpacesAroundInsertedText` | on | Whether an insertion is separated from the text it lands next to |
 | Match the case of the current sentence | `matchSentenceCase` | on | Whether the front of an insertion is cased to suit the sentence it joins |
@@ -359,7 +325,7 @@ All settings live in `AppSettings.shared`, backed by `UserDefaults` and publishe
 | Dictionary | `dictionaryEntries` | empty | The user's **When I say → Write** entries, applied to every transcription |
 | Mute sound while you talk | `muteOutputWhileTalking` | off | Whether other apps are silenced from when speech starts until the text is pasted |
 
-The engine takes its language set, cancel word and model when it starts, so changing any of them restarts it — and the model change reloads the weights with it. The annotation, translation and pause settings do not: the first two are read per batch and the pause per chunk, so they apply live. `AppDelegate` observes both and calls `scheduleRestart()`, which debounces for 1 second — so toggling several languages in a row produces a single restart rather than one per toggle. Whisper stays loaded across a restart: neither setting affects the model, and reloading it would turn a settings toggle into a multi-second stall. The overlay, launch and listening mode settings apply live and never restart the engine — the mode decides who starts and ends a session, not what a session does.
+The engine takes its language set and model when it starts, so changing either restarts it — and the model change reloads the weights with it. The annotation, translation and pause settings do not: the first two are read per batch and the pause per chunk, so they apply live. `AppDelegate` observes both and calls `scheduleRestart()`, which debounces for 1 second — so toggling several languages in a row produces a single restart rather than one per toggle. Whisper stays loaded across a restart: neither setting affects the model, and reloading it would turn a settings toggle into a multi-second stall. The overlay, launch and listening mode settings apply live and never restart the engine — the mode decides who starts and ends a session, not what a session does.
 
 `selectedLanguageCodes` is a `Set`, whose iteration order changes between launches, so `EngineController` sorts it before handing it over — the single-language shortcut and the detection fallback both depend on that order.
 
@@ -409,20 +375,18 @@ The silencing is a Core Audio process tap, not the output device's mute or volum
 
 The tap sits in a private aggregate device clocked by the default output, whose IO proc reads it and discards what it reads, writing silence to its own output. Reading is what macOS asks System Audio Recording permission for, so the muter uses the tap once as the setting is turned on: the dialog appears where the user has just made the choice, rather than under their next sentence. Process taps arrived in macOS 14.2; before that the setting is inert.
 
-## Hot Words
+## Cancelling
 
-The cancel word is an openWakeWord model. Four are offered built in: Alexa, Hey Jarvis, Hey Mycroft, Hey Rhasspy.
+Two ways, neither of them a model. **Esc** is a key: `CancelKeyMonitor` is a session event tap beside the listening hotkey's, which swallows Esc while an utterance is in flight — from speech starting until its paste, the menu bar's Listening and Transcribing — and calls `DictationEngine.cancelUtterance()`. At any other time, or with a modifier held, Esc passes through to the app. Swallowing is the point: in the moment the user means Earshot, the app underneath must not also act on it.
 
-They are **downloaded on first launch rather than shipped inside the app**, which is a licensing decision, not a size one. openWakeWord's pre-trained word models are CC BY-NC-SA 4.0 — only the melspectrogram and Google embedding models are Apache 2.0 — so bundling them would attach those terms to a distribution of Earshot itself. `WakeWordSetup` fetches them from openWakeWord's own release assets.
+**"Scratch that"**, **"never mind"** and **"cancel that"** are words, read off the transcription by `Backtrack` before the Return command reads what is left. A phrase counts only set apart, the same rule `SubmitCommand` uses: what precedes it is the start of the utterance or punctuation, and what follows is the end or punctuation. It takes back what was said just before it — the text in front of it in the same utterance, or, said alone or opening the utterance, the previous paste, because Earshot pastes at every pause and a correction often arrives as the next utterance. `EngineController` remembers the last `Insertion` the injector reports; `PasteboardTextInjector.remove(_:)` deletes it with Backspaces only while it is still what sits before the caret, in the application it went into — `FocusedField` read back as far as the insertion reaches — so anything typed, moved or sent since is left alone.
 
-Custom models can be added in Settings, either from a local `.onnx` file or by URL. They land in the same directory, `~/Library/Application Support/Earshot/models/`, and `HotWordService` lists every `.onnx` file there at launch. The display name is derived from the filename — `my_word.onnx` becomes "My Word". Removing a custom word deletes the file; if it was the selected cancel word, the selection falls back to Alexa.
-
-Built-in words are stored in settings by name (`alexa`) so the stored value stays readable; `HotWord.modelPath` resolves that to the downloaded file. Custom words already carry an absolute path and are used as-is.
+This replaced an openWakeWord cancel word ("Alexa"), which needed a second audio model on every chunk, a download at setup, a settings pane and a vendored ONNX Runtime — `Specs/Cancelling.md`.
 
 ## Permissions Required
 
-- **Microphone**: the engine captures audio to hear the cancel word and the dictation itself.
-- **Accessibility**: needed for CGEvent-based Cmd+V paste simulation (System Settings > Privacy > Accessibility). Called "inserting text in your apps" in the UI, because that is what it buys the user.
+- **Microphone**: the engine captures audio to hear the dictation.
+- **Accessibility**: needed for CGEvent-based Cmd+V paste simulation (System Settings > Privacy > Accessibility), and for the event taps behind the listening hotkey and Esc. Called "inserting text in your apps" in the UI, because that is what it buys the user.
 
 - **System Audio Recording**: only with **Mute sound while you talk** on. A process tap is how other apps are silenced, and macOS counts reading one as recording their audio, though Earshot discards it as it arrives. Asked for when the setting is turned on, not during dictation.
 
@@ -440,7 +404,7 @@ Neither grant arrives as a notification — Accessibility is switched on in Syst
 
 ## Setup
 
-Four things have to be true before anything can be dictated: a transcription model on disk, the wake word models, the microphone, and the right to paste. `SetupCoordinator` holds that judgement, and `AppDelegate.start()` consults it before the engine exists. When any is missing the setup window goes up and the launch waits on `isComplete`; the menu bar offers **Finish Setup…** in place of **Start Listening** meanwhile.
+Three things have to be true before anything can be dictated: a transcription model on disk, the microphone, and the right to paste. `SetupCoordinator` holds that judgement, and `AppDelegate.start()` consults it before the engine exists. When any is missing the setup window goes up and the launch waits on `isComplete`; the menu bar offers **Finish Setup…** in place of **Start Listening** meanwhile.
 
 One window rather than the two that used to appear in sequence. The same window serves a fresh install and a later launch that has lost something, which is why it is a checklist rather than a wizard: the card that is open is whichever requirement is outstanding and topmost, so a return visit for a revoked permission is two ticked lines and one open card.
 
@@ -448,17 +412,15 @@ A running download is deliberately skipped when choosing which card to open. It 
 
 Nothing is fetched unasked. A fresh install preselects Cohere Transcribe 2 Nano and waits for **Download**; an install whose active model has lost its files preselects that model rather than the default, and still waits. `SetupCoordinator.download()` activates only once the bytes have landed, so a cancelled or failed download leaves nothing loaded that isn't there.
 
-The wake word models are the one card that asks for nothing. Nobody chooses them, so `SetupCoordinator` starts `WakeWordSetup.startDownload()` as soon as it exists and the card comes up already downloading — its progress is a fraction of the files this run has to fetch, since the fetch reports nothing finer than a finished file. A failure stays on the card with a **Try Again** rather than reaching the menu bar, and is not retried by a refresh: reopening the window or the menu must not quietly start it over.
-
-Because they are a requirement, setup finishing and the engine starting are not separated by a download. `AppDelegate.startEngine()` runs with everything the engine loads already on disk, which is why `reloadModel()` only has to guard against an engine that does not exist yet rather than one racing a fetch.
+Because the model is a requirement, setup finishing and the engine starting are not separated by a download. `AppDelegate.startEngine()` runs with everything the engine loads already on disk, which is why `reloadModel()` only has to guard against an engine that does not exist yet rather than one racing a fetch.
 
 ## Testing
 
 `swift test` runs the suite. `Tests/EarshotTests/` mirrors the source layout, so a file and the tests that cover it sit at the same path under each — with `Support/` holding the harnesses and fakes the suites share. The scenarios come from `Specs/`, and the audio they name is loaded from `Specs/Fixtures/Synthetic` through `SyntheticSample`, so a spec and the test that covers it are hearing the same recording. The interesting parts:
 
-- `WakeWordDetectorTests` — the golden test for the openWakeWord port, asserting against scores measured from openWakeWord's own implementation, and that each word model hears only its own phrase.
-- `DictationEngineTests` — drives the loop with a scripted audio source and real wake word models: batching, the thirty-second cap, silence and levels below the speech threshold, the stop rules, and losing and regaining the microphone.
-- `CancelWordTests` — `Specs/CancelWord.md` against the same harness, covering all three places the word can land: mid-utterance, at the end of one, and in the backlog that piles up while Whisper is running.
+- `DictationEngineTests` — drives the loop with a scripted audio source and a stand-in transcriber: batching, the thirty-second cap, silence and levels below the speech threshold, the stop rules, and losing and regaining the microphone.
+- `CancelUtteranceTests` — Esc against the same harness, mid-utterance and mid-transcription, and that a request while waiting for speech is ignored. `CancelKeyMonitorTests` covers which presses the tap swallows.
+- `BacktrackTests` — `Specs/Cancelling.md` on the transcription alone: every phrase, set apart or run into a sentence, and what each leaves to paste. `BacktrackDeliveryTests` takes it through the controller to the field, and `InsertionRemovalTests` covers when a paste is taken back out and when it is left alone.
 - `EngineControllerTests` — engine events reaching `AppState` and the pasteboard, the layer the menu bar and overlay render from, including the settings that apply without rebuilding the engine.
 - `AnnotationFilterTests` — that Whisper's descriptions of non-speech never reach the document, using the strings from the bug report.
 - `InsertionCasingTests` — `Specs/Casing.md` with the sentence before the caret written out by hand: which way each boundary decides, the words that keep their case against the rule, and the insertions with no case to change. `TextInjectorTests` covers that the cased string is what reaches the pasteboard, that casing runs before spacing, and that one read of the field serves both.
@@ -477,7 +439,7 @@ Because they are a requirement, setup finishing and the engine starting are not 
 Earshot is MIT. Every package it links is MIT or Apache-2.0, and both licenses require their text to travel with a binary distribution, so `Acknowledgements.txt` is generated into the app at build time rather than maintained by hand:
 
 - `Resources/acknowledgements.json` — which resolved packages ship, and why the others don't.
-- `Resources/acknowledgements-preamble.txt` — the hand-written part: Earshot's own terms, and credit for the transcription and wake word models, which are downloaded on demand rather than bundled.
+- `Resources/acknowledgements-preamble.txt` — the hand-written part: Earshot's own terms, and credit for the transcription models, which are downloaded on demand rather than bundled.
 - `Plugins/GenerateAcknowledgements` — reconciles the manifest against the resolved graph, then drives the script below. Errors on an unclassified package, a stale entry, or a shipping package with no license file.
 - `scripts/generate-acknowledgements.sh` — concatenates each package's `LICENSE*` and `NOTICE*` under the preamble.
 
@@ -494,7 +456,6 @@ swift package plugin --allow-writing-to-package-directory swiftlint lint
 ## Building
 
 ```bash
-./scripts/fetch-onnxruntime.sh  # once, before the first build
 swift build                     # builds the app
 .build/debug/Earshot           # run it
 ./scripts/build.sh              # release .app bundle in dist/

@@ -9,8 +9,8 @@ as a different icon.
 ## Menu bar icon reflects the engine state
 
 1. Open Earshot with setup complete and watch the icon through a full cycle:
-   loading, idle, start dictation, speak, pause for transcription, say the
-   cancel word.
+   loading, idle, start dictation, speak, pause for transcription, speak
+   again and press Esc.
 
 Assert: loading shows the dot at full strength, pulsing.
 Assert: idle shows the same dot dimmed and still.
@@ -18,8 +18,8 @@ Assert: the ready state shows the dot at full strength, still.
 Assert: speaking sends a ring out from the dot, in orange.
 Assert: transcribing draws a ring inward onto the dot, in orange, faster than
 the one speaking sends out.
-Assert: the cancel word shakes the dot in red for about a second, then returns
-to the ready state.
+Assert: Esc shakes the dot in red for about a second, then returns to the ready
+state.
 Assert: the dot is white on a dark menu bar and black on a light one, in every
 state that is not coloured.
 
@@ -34,28 +34,6 @@ Assert: it stays that way for as long as anything setup covers is missing.
 Assert: granting the last permission, or finishing the model download, replaces
 it with the ordinary states without the app being restarted.
 Assert: revoking a permission after setup was finished brings it back.
-
-## A Hot Word model that will not load shows the same exclamation
-
-1. Quit Earshot after a completed setup.
-2. Truncate `melspectrogram.onnx` in
-   `~/Library/Application Support/Earshot/models/` to a few bytes, so the file
-   is there but will not load.
-3. Open Earshot.
-4. Look at the menu bar icon, then click it.
-
-Assert: the icon shows the exclamation rather than the idle dot.
-Assert: setup does not open over it — the files are on disk, so setup counts
-them as settled and it is the engine that fails on them — `Specs/Setup.md`.
-Assert: it is the same mark unfinished setup draws — both mean dictation cannot
-happen and only the user can change that.
-Assert: the menu says which of the two it is, since the icon does not: it names
-the failure the engine recorded, in a line of its own, in the place
-**Finish Setup…** would otherwise take.
-Assert: **Start Listening** is not offered, since it could not work.
-Assert: the menu offers **Try Again**, which brings the engine up again, and
-**Re-download Models**, which deletes the Hot Word models and every
-transcription model from disk and opens the setup window.
 
 ## A transcription model that will not load shows the same exclamation
 
@@ -76,8 +54,8 @@ the failure the engine recorded, in a line of its own, in the place
 **Finish Setup…** would otherwise take.
 Assert: **Start Listening** is not offered, since it could not work.
 Assert: the menu offers **Try Again**, which brings the engine up again, and
-**Re-download Models**, which deletes the Hot Word models and every
-transcription model from disk and opens the setup window.
+**Re-download Models**, which deletes every transcription model from disk and
+opens the setup window.
 
 ## A failed batch keeps dictation running
 
@@ -91,7 +69,7 @@ transcription model from disk and opens the setup window.
 Assert: the menu bar icon stays in its dictating states throughout — speaking
 sends its ring out, pausing draws one in, and the exclamation never appears.
 Assert: the overlay says the utterance could not be transcribed, in red for
-about a second the way the cancel word is shown, then returns to "Ready".
+about a second the way a cancel is shown, then returns to "Ready".
 Assert: nothing is inserted into the document for that utterance.
 Assert: the menu offers **Stop Listening**, as it did before.
 Assert: dictation is still active afterwards, ready for the next utterance.
@@ -145,9 +123,9 @@ Assert: the rest of the menu is unchanged.
 Assert: opening the menu again once the dot has stopped pulsing offers
 **Start Listening**.
 
-It is every load rather than the launch. Changing a language or the cancel word
-rebuilds the engine and passes through the same state, where the menu has the
-same thing to say — `Specs/Languages.md`, `Specs/CancelWord.md`.
+It is every load rather than the launch. Changing a language rebuilds the
+engine and passes through the same state, where the menu has the same thing to
+say — `Specs/Languages.md`.
 
 ## Menu contents while dictating
 
@@ -224,22 +202,9 @@ states — those are about the engine, not the mode.
 
 Assert: **Finish Setup…** replaces **Start Listening**.
 Assert: choosing it opens the setup window.
-Assert: the same item appears whenever any of the four things setup covers is
-missing, not only a permission — the Hot Word models included —
+Assert: the same item appears whenever any of the three things setup covers is
+missing, not only a permission — the transcription model included —
 `Specs/Setup.md`.
-
-## Menu contents when a Hot Word model is missing
-
-1. Delete `~/Library/Application Support/Earshot/models/*.onnx` and open
-   Earshot offline, with setup otherwise complete.
-2. Click the menu bar icon.
-
-Assert: the icon shows the setup exclamation, not the engine error state.
-Assert: **Finish Setup…** replaces **Start Listening**, and choosing it opens
-the setup window on the **Hot Word models** card.
-Assert: the menu carries no download progress, no failure text and no
-**Try Again** of its own — all three are on the card now, in a window the user
-can see — `Specs/Setup.md`.
 
 ## Recent transcriptions accumulate
 
@@ -279,8 +244,8 @@ Assert: the overlay appears in the top-right corner of the main screen.
 Assert: it reads "Ready" on a dark background.
 Assert: speaking changes it to "Listening…" on a frosted background.
 Assert: pausing changes it to "Transcribing…".
-Assert: the cancel word changes it to "Cancelled" with red shaking bars for
-about a second.
+Assert: Esc or "scratch that" changes it to "Cancelled" with red shaking bars
+for about a second.
 Assert: stopping dictation hides it.
 
 ## Overlay stop button

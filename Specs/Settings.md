@@ -1,14 +1,14 @@
 # Settings
 
-The settings window: its five panes, the controls in each, and how changes
+The settings window: its four panes, the controls in each, and how changes
 persist.
 
 ## Opens on the General pane
 
 1. Click the menu bar icon and choose **Settings…**.
 
-Assert: the window opens with a toolbar of five items: General, Dictation,
-Dictionary, Transcription and Hot Words.
+Assert: the window opens with a toolbar of four items: General, Dictation,
+Dictionary and Transcription.
 Assert: General is selected and its toolbar item is highlighted.
 Assert: the window title is "General".
 
@@ -18,8 +18,7 @@ Assert: the window title is "General".
 2. Click **Dictation**.
 3. Click **Dictionary**.
 4. Click **Transcription**.
-5. Click **Hot Words**.
-6. Click **General**.
+5. Click **General**.
 
 Assert: each click changes the window title to the pane name.
 Assert: the window resizes to fit each pane, with Transcription tallest.
@@ -254,9 +253,8 @@ Assert: the value it ends on is the one that takes effect on the next launch.
 
 1. Change every setting from its default: turn the five General toggles to
    their opposite, record a listening hotkey, choose **Hold to talk** — in that
-   order, since the last of those disables one of the toggles — pick a
-   different cancel word, activate a different model, and change the language
-   selection.
+   order, since the last of those disables one of the toggles — activate a
+   different model, and change the language selection.
 2. Quit Earshot and open it again.
 3. Open each settings pane.
 

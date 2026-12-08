@@ -14,9 +14,9 @@ Overhear:
     https://github.com/rafalcymerys/overhear
 
 
-SPEECH AND WAKE WORD MODELS
+SPEECH MODELS
 
-Earshot is compatible with a variety of transcription and wake word models.
+Earshot is compatible with a variety of transcription models.
 The models are not distributed as a part of the application, however, they may
 be downloaded on demand through the application's user interface.
 
