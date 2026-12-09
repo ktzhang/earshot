@@ -63,6 +63,10 @@ struct PasteboardTextInjector: TextInjecting {
 
     @discardableResult
     func inject(text: String) -> Insertion {
+        // Asked before anything is pasted or scheduled: it is the application
+        // the paste lands in, and the first ask of the system is slow enough
+        // to open a gap between two quick insertions' pending restores.
+        let process = frontmostProcess()
         let spacing = spacesInsertedText()
         let casing = matchesSentenceCase()
         // One read for both rules. Asking the focused application twice would
@@ -91,7 +95,7 @@ struct PasteboardTextInjector: TextInjecting {
                 pasteboard.setString(previous, forType: .string)
             }
         }
-        return Insertion(text: text, processIdentifier: frontmostProcess())
+        return Insertion(text: text, processIdentifier: process)
     }
 
     /// Backspaces, as many as the insertion has characters, once the text

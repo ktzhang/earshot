@@ -40,6 +40,7 @@ final class TextInjectorTests: EarshotTestCase {
         injector.spacesInsertedText = { spacing }
         injector.matchesSentenceCase = { casing }
         injector.caretContext = { caret }
+        injector.frontmostProcess = { nil }
         return injector
     }
 
