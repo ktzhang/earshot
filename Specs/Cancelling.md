@@ -59,6 +59,9 @@ Assert: "Meet at four." is inserted, and nothing before the phrase.
 Assert: **Last Transcriptions** shows "Meet at four.".
 Assert: "never mind" and "cancel that" do the same, and only the last phrase in
 an utterance counts.
+Assert: with **Say punctuation aloud** on, "Meet at three comma scratch that
+comma meet at four period" does the same: the spoken commas are the pauses
+that set the phrase apart.
 
 ## "Scratch that" ending an utterance
 

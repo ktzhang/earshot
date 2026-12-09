@@ -47,6 +47,20 @@ final class BacktrackDeliveryTests: EarshotTestCase {
         XCTAssertFalse(harness.appState.showCancelled, "something was pasted, so nothing flashes")
     }
 
+    /// Spoken punctuation is read first, so a spoken "comma" is the pause that
+    /// sets the phrase apart.
+    func testSpokenCommasSetThePhraseApart() async throws {
+        let harness = try await makeHarness(
+            transcribing: "Meet at three comma scratch that comma meet at four period",
+            configure: { $0.spokenPunctuationEnabled = true })
+        defer { harness.controller.stop() }
+
+        try await harness.dictateOneBatch()
+
+        await waitUntil("the rest is pasted") { harness.injector.injected == ["Meet at four."] }
+        XCTAssertTrue(harness.injector.removed.isEmpty)
+    }
+
     func testAnUtteranceEndingInScratchThatPastesNothingAndFlashes() async throws {
         let harness = try await makeHarness(transcribing: "Meet at 3. Scratch that.")
         defer { harness.controller.stop() }

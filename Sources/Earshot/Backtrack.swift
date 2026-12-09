@@ -52,7 +52,7 @@ enum Backtrack {
     /// Where the last phrase that is set apart sits in `text`. The last,
     /// because each one takes back everything before it.
     private static func lastPhrase(in text: String) -> Range<String.Index>? {
-        let said = words(in: text)
+        let said = Words.ranges(in: text)
         var last: Range<String.Index>?
         for phrase in phrases {
             let wanted = phrase.split(separator: " ").map(String.init)
@@ -76,23 +76,5 @@ enum Backtrack {
         let after = text[span.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
         return (before.isEmpty || before.last.map(separators.contains) == true)
             && (after.isEmpty || after.first.map(separators.contains) == true)
-    }
-
-    /// The words of `text` — letters, digits and apostrophes — as ranges, read
-    /// the way `SubmitCommand` reads them.
-    private static func words(in text: String) -> [Range<String.Index>] {
-        var ranges: [Range<String.Index>] = []
-        var start: String.Index?
-        for index in text.indices {
-            let character = text[index]
-            if character.isLetter || character.isNumber || character == "'" || character == "’" {
-                if start == nil { start = index }
-            } else if let open = start {
-                ranges.append(open..<index)
-                start = nil
-            }
-        }
-        if let open = start { ranges.append(open..<text.endIndex) }
-        return ranges
     }
 }
